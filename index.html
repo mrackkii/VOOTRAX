@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff"><script>try{document.documentElement.dataset.theme=localStorage.getItem("bt:theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
+<title>VOOTRAX Attendance</title>
+<style>
+:root{--nv:#10294b;--bg:#eef1f7;--card:#fff;--tx:#111a33;--mut:#5f6b82;--gr:#1ea7e1;--ok:#2e9d57;--rd:#d93636;--am:#b26a00;--bd:#e1e6f0;--soft:#e9eef9;--alt:#dbe3f2;--wa:#25d366;color-scheme:light}
+:root[data-theme="dark"]{--bg:#0b121c;--card:#141d2b;--tx:#e8eef7;--mut:#9aa9bd;--gr:#35b6ef;--ok:#4cc16b;--rd:#ff6b6b;--am:#f0b04a;--bd:#27344a;--soft:#1c2738;--alt:#2b3a52;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.sheet{max-width:1100px;margin:0 auto;background:var(--card);min-height:100vh;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){body{padding:20px}.sheet{min-height:0;border-radius:32px;padding:26px 28px 32px;box-shadow:0 10px 40px rgba(16,41,75,.08)}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-weight:800;font-size:20px;letter-spacing:.2px;color:var(--nv);display:flex;align-items:center;gap:9px;word-break:break-word}
+.logo:before{content:"";width:12px;height:12px;border-radius:50%;background:var(--gr);flex:none}
+:root[data-theme="dark"] .logo,:root[data-theme="dark"] .banner{color:var(--tx)}
+#who{font-size:13px;color:var(--mut);margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#who button{padding:6px 12px;font-size:12px;margin:0}
+.banner{font-weight:800;font-size:30px;line-height:1.15;color:var(--nv);margin:16px 0 18px;letter-spacing:-.3px}
+.card{background:var(--soft);border-radius:24px;padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 12px;font-size:17px;font-weight:700}
+h4.sec{font-size:18px;font-weight:700;margin:24px 0 10px}
+button{padding:12px 18px;border:0;border-radius:999px;background:var(--nv);color:#fff;font-size:15px;font-weight:600;font-family:inherit;margin:3px 4px 3px 0;cursor:pointer;transition:transform .12s,opacity .12s}
+button:active{transform:scale(.97)}button:disabled{opacity:.5}
+button.g{background:var(--gr);color:#fff}button.r{background:var(--rd)}button.alt{background:var(--alt);color:var(--tx)}
+button.big{display:block;width:100%;padding:19px;font-size:17px;margin:12px 0}
+input,select{font-size:16px;font-weight:500;font-family:inherit;padding:13px 14px;border:1.5px solid var(--bd);border-radius:16px;background:var(--card);color:var(--tx);max-width:100%}
+input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--gr) 40%,transparent);outline-offset:1px}
+.f{display:block;width:100%;margin:4px 0 10px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+label{font-size:12.5px;font-weight:600;color:var(--mut);display:block;margin-left:4px}.sm{font-size:12.5px;color:var(--mut);line-height:1.45}
+#msg{font-weight:600;text-align:center;min-height:20px;margin:8px 0}.err{color:var(--rd)}.okm{color:var(--ok)}
+.wrap{overflow-x:auto;border-radius:18px;border:1px solid var(--bd)}table{width:100%;border-collapse:collapse;min-width:720px}
+th{background:var(--soft);color:var(--mut);font-size:12px;font-weight:600;text-align:left;padding:11px 8px}td{border-top:1px solid var(--bd);padding:9px 8px;font-size:13px;vertical-align:top}
+.late{color:var(--rd);font-weight:700}.warn{color:var(--am);font-weight:700}.ok{color:var(--ok);font-weight:700}.cc{font-size:11px;color:var(--mut)}
+td img{width:46px;height:46px;object-fit:cover;border-radius:12px;cursor:pointer;margin-right:3px}a{color:var(--gr);font-weight:700}
+.key{font:800 22px ui-monospace,Menlo,monospace;letter-spacing:1px;text-align:center;padding:16px;border:2px dashed var(--rd);border-radius:20px;margin:12px 0;word-break:break-all}
+.pill{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:999px;padding:8px;margin-bottom:12px}
+.pill .ic{width:48px;height:48px;border-radius:50%;background:var(--gr);color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;flex:none}
+.pill select{flex:1;border:0;background:transparent;font-weight:700;font-size:17px;padding:10px 6px;min-width:0}
+.chip{display:inline-flex;align-items:center;gap:9px;background:color-mix(in srgb,var(--c,var(--ok)) 14%,var(--card));color:var(--tx);border-radius:999px;padding:12px 18px;font-weight:600;font-size:14.5px;margin-bottom:6px}
+.chip:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c,var(--ok))}
+.tile{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:24px;padding:14px 14px 14px 18px;margin:12px 0;background:color-mix(in srgb,var(--wa) 15%,var(--card))}
+.tile b{font-size:17px;display:block}.tile .sm{margin-top:2px}
+.wa{width:52px;height:52px;border-radius:50%;background:var(--wa);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none;text-decoration:none;border:0;padding:0;margin:0;box-shadow:0 4px 14px rgba(37,211,102,.35)}
+.wa svg{width:30px;height:30px}.chat{border:1px solid var(--bd);background:var(--card);border-radius:18px;padding:10px;margin:8px 0}.msgs{max-height:210px;overflow:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.bub{max-width:88%;background:var(--soft);border-radius:16px 16px 16px 4px;padding:8px 12px;font-size:14px;align-self:flex-start;word-break:break-word}.bub.me{align-self:flex-end;background:color-mix(in srgb,var(--gr) 18%,var(--card));border-radius:16px 16px 4px 16px}.bn{font-size:11px;color:var(--mut);font-weight:600;margin-bottom:2px}.cin{display:flex;gap:6px;align-items:center}.cin button{margin:0}.chip.s{margin:0 0 0 8px;padding:5px 12px;font-size:12px}#toast{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:80;background:var(--tx);color:var(--card);padding:13px 16px;border-radius:18px;font-weight:600;font-size:14px;display:none;box-shadow:0 8px 28px rgba(0,0,0,.28);max-width:520px;margin:0 auto}.bub{cursor:pointer}.qt{border-left:3px solid var(--gr);background:rgba(127,127,127,.14);border-radius:8px;padding:4px 8px;margin-bottom:4px;font-size:12px}.qt b{font-size:11px}.bt{font-size:10px;color:var(--mut);text-align:right;margin-top:2px}.rbar{display:flex;gap:8px;align-items:center;background:var(--soft);border-left:3px solid var(--gr);border-radius:10px;padding:6px 8px;margin-bottom:6px}.ghost{position:absolute;opacity:0;pointer-events:none;height:0;width:0;border:0;padding:0}.wa.off{background:#b9c2d0;box-shadow:none}
+.top .wa{width:46px;height:46px}.hdr{display:flex;align-items:center;gap:8px}#theme{width:46px;height:46px;border-radius:50%;background:var(--soft);color:var(--tx);font-size:20px;padding:0;margin:0;display:inline-flex;align-items:center;justify-content:center}
+.team{display:flex;flex-direction:column;gap:8px}.team .wa{width:42px;height:42px}.wa.s,.team .wa.s{width:36px;height:36px}.wa.s svg{width:21px;height:21px}
+.urow{margin:10px 0;padding:12px;background:var(--card);border-radius:18px}
+#cam{display:none;position:fixed;inset:0;background:#000;z-index:50;flex-direction:column}#cam video{flex:1;min-height:0;width:100%;object-fit:cover}
+#cam .bar{display:flex;gap:10px;padding:14px;justify-content:center}
+#big{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:60;align-items:center;justify-content:center}#big img{max-width:96%;max-height:90%}
+#map{display:none;position:fixed;left:0;right:0;bottom:0;height:50vh;background:var(--card);border-radius:24px 24px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.18);z-index:40;flex-direction:column;overflow:hidden}
+#map .mh{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:10px 14px;font-size:13px;font-weight:700}#map iframe{flex:1;border:0;width:100%;min-height:0}
+body.split{padding-bottom:calc(50vh + 10px)}.cc.tap{cursor:pointer;text-decoration:underline;color:var(--gr);font-size:12px;font-weight:700;padding:3px 0}
+@media(min-width:900px){#map{left:auto;top:0;width:45%;height:auto;border-radius:0}body.split{padding-bottom:20px;padding-right:calc(45% + 10px)}}
+@media print{#map,.wa{display:none!important}body{background:#fff;padding:0}.np,button{display:none!important}.sheet{box-shadow:none;padding:0}.wrap{overflow:visible;border:0}table{min-width:0}}
+#pa{display:none}@media print{body.pr>*:not(#pa){display:none!important}body.pr #pa{display:block!important;color:#000;background:#fff;font-family:Arial,sans-serif}#pa tr{break-inside:avoid}}
+.lang{display:flex;border:2px solid var(--nv);border-radius:14px;overflow:hidden;flex:none;direction:ltr}.lang button{margin:0;border-radius:0;padding:0 10px;height:42px;font-size:12px;background:var(--soft);color:var(--tx)}.lang button.on{background:var(--gr);color:#fff}
+:root[data-theme="dark"] .lang{border-color:var(--alt)}
+</style></head><body>
+<div class="sheet"><div class="top"><div class="logo" id="logo">VOOTRAX</div><div class="hdr np"><div class="lang"><button type="button" id="l_en" title="English">EN</button><button type="button" id="l_sw" title="Kiswahili">SW</button><button type="button" id="l_bl" title="English + Kiswahili">BL</button></div><button id="theme" type="button" aria-label="Switch light / dark mode"></button><span id="wa"></span></div></div><div id="who"></div>
+<div class="banner" id="banner">Attendance</div><div id="app"></div><div id="abBox" class="card np" style="display:none;margin-top:18px"></div></div>
+<div id="cam"><video id="vid" autoplay playsinline muted></video><div class="bar"><button class="g" id="shoot">📸 Take photo</button><button class="alt" id="flip">🔄 Flip camera</button><button class="alt" id="camX">Cancel</button></div></div>
+<div id="map"><div class="mh"><span id="mt">Map</span><span><a id="mo" href="#" target="_blank" rel="noopener">Open in Google Maps ↗</a> <button class="r" id="mx">✕ Close</button></span></div><iframe id="mf" title="Map" loading="lazy" referrerpolicy="no-referrer"></iframe></div>
+<div id="pa"></div><div id="toast"></div><div id="big"><img id="bigImg" alt=""></div>
+<script>
+const $=id=>document.getElementById(id),p2=n=>String(n).padStart(2,"0");
+const DEF={START:"08:00",END:"17:00",GRACE:15,WORKDAYS:[1,2,3,4,5],UP:{NONE:false,START:"08:00",END:"17:00",GRACE:15,WORKDAYS:[1,2,3,4,5]},HQ:{name:"HQ VOOTRAX",lat:-6.758274,lon:39.232586,radius:75},BRAND:{name:"VOOTRAX",title:"Attendance",c1:"#1ea7e1",c2:"#10294b",font:"system",re:"Employee",rm:"Manager",ra:"HR Admin"}};
+const iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),hm=d=>p2(d.getHours())+":"+p2(d.getMinutes());
+const mins=t=>{const a=(t||"0:0").split(":");return+a[0]*60+ +a[1]};
+const key=n=>String(n).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const cap=s=>s.replace(/\b\w/g,c=>c.toUpperCase()),today=()=>iso(new Date()),addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const expired=e=>!e?false:typeof e==="number"?Date.now()>e:today()>e;
+const fmtExp=e=>!e?"no expiry":typeof e==="number"?new Date(e).toLocaleString([],{dateStyle:"medium",timeStyle:"short"}):e;
+const durText=m=>!m?"never expires":m%1440===0?m/1440+" day(s)":m%60===0?m/60+" hour(s)":m+" min";
+const PRE=[["0","Never expires"],["5","5 minutes"],["30","30 minutes"],["60","1 hour"],["1440","1 day"],["10080","7 days"],["43200","30 days"],["129600","90 days"],["c","Custom…"]];
+function durPicker(def){const sel=el("select",{},PRE.map(([v,l])=>el("option",{value:v,textContent:l}))),n=el("input",{type:"number",min:1,value:1,style:"width:80px;display:none"}),u=el("select",{style:"display:none"},[["1","minutes"],["60","hours"],["1440","days"]].map(([v,l])=>el("option",{value:v,textContent:l})));
+ const sh=()=>{n.style.display=u.style.display=sel.value==="c"?"":"none"},set=m=>{const v=String(m);if(PRE.some(p=>p[0]===v))sel.value=v;else{sel.value="c";n.value=m;u.value="1"}sh()};
+ sel.onchange=sh;set(def);return{el:el("span",{className:"row"},[sel,n,u]),set,get:()=>sel.value==="c"?Math.max(1,Math.round(+n.value||1))*+u.value:+sel.value}}
+function el(t,o,k){const e=document.createElement(t);Object.assign(e,o||{});(k||[]).forEach(x=>e.append(x));return e}
+function say(t,c){const m=$("msg");if(m){m.textContent=t;m.className=c||""}}
+function dist(a,b,c,d){const R=6371000,r=x=>x*Math.PI/180,u=r(c-a),v=r(d-b),h=Math.sin(u/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(v/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const rnd=n=>{const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";return[...crypto.getRandomValues(new Uint32Array(n))].map(x=>A[x%A.length]).join("")};
+const DEV=(()=>{let d="";try{d=localStorage.getItem("bt:dev")||""}catch(e){}if(!/^DV-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(d)){d="DV-"+rnd(4)+"-"+rnd(4);try{localStorage.setItem("bt:dev",d)}catch(e){}}return d})();
+const nd=x=>String(x||"").toUpperCase().replace(/[^A-Z0-9]/g,""),sameDev=(a,b)=>nd(a).length>=10&&nd(a)===nd(b);
+function devBox(){return el("div",{className:"tile"},[el("div",{},[el("b",{textContent:"Your device ID"}),el("div",{className:"sm",textContent:"Send this ID to HR when you ask for a code. The code will only work on this device."}),el("b",{style:"font-size:18px;letter-spacing:1px;display:block;margin-top:4px",textContent:DEV})]),el("button",{type:"button",className:"alt",textContent:"Copy",onclick:()=>{try{navigator.clipboard.writeText(DEV);say("Device ID copied ✔","okm")}catch(e){say(DEV,"okm")}}})])}
+const withDev=c=>{c.insertBefore(devBox(),c.children[1]);return c};
+function devIn(v){const i=el("input",{className:"f",value:v||"",placeholder:"DV-XXXX-XXXX",autocapitalize:"characters",style:"min-width:150px"});return{el:el("div",{},[el("label",{textContent:"Device ID (from the person)"}),i]),get(){const n=nd(i.value).replace(/^DV/,"");if(n.length!==8)throw Error("Enter the person's device ID (DV-XXXX-XXXX) first");return"DV-"+n.slice(0,4)+"-"+n.slice(4)}}}
+async function H(pw,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);const b=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:60000,hash:"SHA-256"},k,256);return[...new Uint8Array(b)].map(x=>p2(x.toString(16))).join("")}
+
+/* ---------- storage: shared database when published as a Claude artifact, otherwise this browser only ---------- */
+/* ===== FIREBASE SETUP: paste your web-app config here (Firebase console > Project settings > Your apps > Web). Leave apiKey empty to stay in this-browser-only mode. ===== */
+const FB={apiKey:"",authDomain:"",projectId:"",storageBucket:"",messagingSenderId:"",appId:""};
+const ldJs=u=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=()=>no(new Error("Could not load "+u));document.head.append(s)});
+async function fbInit(){const b="https://www.gstatic.com/firebasejs/10.12.2/";await ldJs(b+"firebase-app-compat.js");await ldJs(b+"firebase-auth-compat.js");await ldJs(b+"firebase-firestore-compat.js");firebase.initializeApp(FB);await firebase.auth().signInAnonymously();const db=firebase.firestore();try{await db.enablePersistence({synchronizeTabs:true})}catch(e){}return db}
+const S={d:null,mode:"local",
+async init(){try{if(window.claude&&claude.use)this.d=await claude.use("db")}catch(e){}if(!this.d&&FB.apiKey){try{this.d=await fbInit()}catch(e){console.error(e);alert("Could not connect to Firebase: "+(e.message||e)+"\nThe app will use this phone only.")}}this.mode=this.d?"shared":"local"},
+async get(p){if(this.d){const s=await this.d.doc(p).get();return s.exists?s.data():null}try{return JSON.parse(localStorage.getItem("bt:"+p))}catch(e){return null}},
+async set(p,v){if(this.d)await this.d.doc(p).set(v);else{localStorage.setItem("bt:"+p,JSON.stringify(v));dispatchEvent(new Event("btc"))}},
+async del(p){if(this.d)await this.d.doc(p).delete();else{localStorage.removeItem("bt:"+p);dispatchEvent(new Event("btc"))}},
+watch(c0,cb0){const c=c0,cb=a=>{cb0(a);if(/^(logs|users|codes|config)$/.test(c)&&window.abSchedule)abSchedule()};if(this.d)return this.d.collection(c).onSnapshot(s=>cb(s.docs.map(x=>({id:x.id,...x.data()}))),()=>{});
+ const f=()=>{const o=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("bt:"+c+"/"))try{o.push({id:k.slice(4+c.length),...JSON.parse(localStorage.getItem(k))})}catch(e){}}cb(o)};f();addEventListener("btc",f);addEventListener("storage",f)}};
+async function save(name,blob){try{const d=window.claude&&await claude.use("downloads");if(d){await d.save({filename:name,data:blob});return}}catch(e){}const a=el("a",{href:URL.createObjectURL(blob),download:name});document.body.append(a);a.click();a.remove()}
+function mkPdf(L){const e=s=>s.replace(/[^\x20-\x7e]/g,"?").replace(/[\\()]/g,"\\$&");let y=770,c="";L.forEach(([t,s])=>{c+="BT /F1 "+s+" Tf 56 "+y+" Td ("+e(t)+") Tj ET\n";y-=s*1.8});
+ const o=["<</Type/Catalog/Pages 2 0 R>>","<</Type/Pages/Kids[3 0 R]/Count 1>>","<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 5 0 R/Resources<</Font<</F1 4 0 R>>>>>>","<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold>>","<</Length "+c.length+">>stream\n"+c+"endstream"];
+ let p="%PDF-1.4\n";const off=[];o.forEach((b,i)=>{off.push(p.length);p+=(i+1)+" 0 obj\n"+b+"\nendobj\n"});const x=p.length;
+ p+="xref\n0 6\n0000000000 65535 f \n"+off.map(n=>String(n).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n"+x+"\n%%EOF";return new Blob([p],{type:"application/pdf"})}
+const keyPdf=k=>mkPdf([["VOOTRAX ATTENDANCE - MASTER KEY",18],["Created: "+new Date().toLocaleString(),11],["",11],["Use this key on the HR Admin screen (Forgot password) to reset the admin password.",11],["",11],[k,22],["",11],["Keep this page offline, in a safe place. Anyone with this key can take over the admin account.",11],["A new key is issued every time the password is reset - replace this page then.",11]]);
+
+
+/* ---------- WhatsApp ---------- */
+const WAI='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>';
+const waNum=n=>{let d=String(n||"").replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);else if(d.startsWith("0"))d="255"+d.slice(1);return d.length>=9?d:""};
+function waBtn(num,text,cls){const d=waNum(num),a=el("a",{className:"wa"+(cls?" "+cls:"")+(d?"":" off"),title:d?"Open WhatsApp":"No WhatsApp number assigned yet",innerHTML:WAI});
+ if(d){a.href="https://wa.me/"+d+"?text="+encodeURIComponent(text||"");a.target="_blank";a.rel="noopener"}else{a.href="#";a.onclick=e=>{e.preventDefault();say("HR has not assigned a WhatsApp number yet","err")}}return a}
+function waTarget(){if(!SESS)return null;const me=USERS.find(u=>u.id===SESS.u)||{};
+ if(isE(SESS.role)){const m=USERS.find(u=>u.id===me.mgr&&u.role==="manager")||{};return{who:m.name||"Your manager",num:me.wa,text:"Hello"+(m.name?" "+m.name:"")+", this is "+SESS.name+" ("+CFG.BRAND.name+" attendance). "}}
+ if(SESS.role==="manager")return{who:"Your employee",num:me.wa,text:"Hello, this is "+SESS.name+" ("+CFG.BRAND.name+" manager). "};return null}
+function setWA(){const s=$("wa");if(!s)return;s.replaceChildren();const t=waTarget();if(t)s.append(waBtn(t.num,t.text));
+ const m=$("mgrTile");if(m&&t){m.replaceChildren(el("div",{},[el("b",{textContent:t.who}),el("div",{className:"sm",textContent:t.num?"WhatsApp · "+t.num:"HR has not assigned a number yet"})]),waBtn(t.num,t.text))}}
+
+const FONTS={system:["Default (clean sans)",'Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif',""],poppins:["Poppins (modern, rounded)",'"Poppins",system-ui,sans-serif',"Poppins:wght@400;500;600;700;800"],nunito:["Nunito (soft, friendly)",'"Nunito",system-ui,sans-serif',"Nunito:wght@400;600;700;800"],montserrat:["Montserrat (bold, geometric)",'"Montserrat",system-ui,sans-serif',"Montserrat:wght@400;500;600;700;800"],serif:["Georgia (classic serif)",'Georgia,"Times New Roman",serif',""],mono:["Monospace",'ui-monospace,Menlo,Consolas,monospace',""]};
+/* Fixed Master Key: only its salted hash is stored here, the key itself is in the PDF given to HR */
+const MASTER={salt:"XYYKTN6TXDFUTEPE",hash:"44691a4792f9fcf5a08845d68680e15ed2e5f69beccf02067cd5f0c67d75f1fc"};
+/* ---------- state ---------- */
+let CFG={...DEF},ADMIN=null,LOGS=[],USERS=[],CODES=[],SESS=null,L={role:null,mode:"login"},T="logs",F={from:"",to:"",emp:""};
+try{SESS=JSON.parse(sessionStorage.getItem("bt_sess"))}catch(e){}
+const ROLE={employee:"Employee",driver:"Driver",manager:"Manager",admin:"HR Admin"},isE=r=>r==="employee"||r==="driver";
+function setBanner(B){B=B||CFG.BRAND;$("banner").textContent=B.title+(SESS?" · "+ROLE[SESS.role]:"")}
+function applyBrand(B){B=B||CFG.BRAND;const r=document.documentElement.style;B.c1===DEF.BRAND.c1?r.removeProperty("--gr"):r.setProperty("--gr",B.c1);B.c2===DEF.BRAND.c2?r.removeProperty("--nv"):r.setProperty("--nv",B.c2);
+ const ft=FONTS[B.font]||FONTS.system;document.body.style.fontFamily=B.font&&B.font!=="system"&&FONTS[B.font]?ft[1]:"";if(ft[2]&&!document.getElementById("gf-"+B.font))document.head.append(el("link",{id:"gf-"+B.font,rel:"stylesheet",href:"https://fonts.googleapis.com/css2?family="+ft[2]+"&display=swap"}));
+ $("logo").textContent=B.name.toUpperCase();document.title=B.name+" "+B.title;ROLE.employee=B.re;ROLE.manager=B.rm;ROLE.admin=B.ra;setBanner(B)}
+const saveCfg=p=>S.set("config/settings",{...CFG,...p});
+
+async function boot(){await S.init();
+ S.watch("config",a=>{const s=a.find(x=>x.id==="settings");CFG={...DEF,...(s||{})};CFG.HQ={...DEF.HQ,...(CFG.HQ||{})};CFG.UP={...DEF.UP,...(CFG.UP||{})};CFG.BRAND={...DEF.BRAND,...(CFG.BRAND||{})};applyBrand();setWA();ADMIN=a.find(x=>x.id==="admin")||null;if(!SESS)loginUI()});
+ S.watch("logs",a=>{LOGS=a;if(SESS)refresh()});
+ S.watch("users",a=>{USERS=a;setWA();if(!SESS||document.activeElement.matches("input,select"))return;if(SESS.role==="admin"&&(T==="access"||T==="req"))adminUI();else if(SESS.role==="manager")mgrUI()});
+ S.watch("codes",a=>{CODES=a;if(!SESS||document.activeElement.matches("input,select"))return;if(SESS.role==="admin"&&(T==="access"||T==="req"))adminUI();else if(SESS.role==="manager")mgrUI()});
+ S.watch("chats",onChats);
+ S.watch("requests",a=>{REQS=a;CHATS=CHATS.filter(c=>c.box.isConnected);CHATS.forEach(c=>c.draw());if(!SESS||document.activeElement.matches("input,select"))return;if(SESS.role==="manager")mgrUI();else if(SESS.role==="admin")adminUI()});
+ SESS?route():loginUI()}
+function login(s){SESS=s;sessionStorage.setItem("bt_sess",JSON.stringify(s));route()}
+function logout(){SESS=null;abRender();L={role:null,mode:"login"};sessionStorage.removeItem("bt_sess");$("who").textContent="";setBanner();setWA();loginUI()}
+function route(){$("who").replaceChildren(document.createTextNode((SESS.name||ROLE[SESS.role])+" · "+ROLE[SESS.role]+" "),...(window.Notification&&Notification.permission==="default"?[el("button",{className:"alt np",textContent:"🔔 Enable alerts",onclick:async function(){try{await Notification.requestPermission()}catch(e){}beep();this.remove()}})]:[]),el("button",{className:"alt np",textContent:"Log out",onclick:logout}));
+ setBanner();setWA();
+ isE(SESS.role)?empUI():SESS.role==="manager"?mgrUI():adminUI();abRender()}
+function refresh(){if(!SESS)return;if(isE(SESS.role))drawMine();else if(SESS.role==="manager"||(SESS.role==="admin"&&T==="logs"))draw()}
+
+/* ---------- login / activation / master key ---------- */
+async function storeCred(id,pw,name){try{if(window.PasswordCredential&&navigator.credentials&&navigator.credentials.store)await navigator.credentials.store(new PasswordCredential({id,password:pw,name:name||id}))}catch(e){}}
+function form(title,fields,ok,fn,extra){const c=el("form",{className:"card",autocomplete:"on",noValidate:true},[el("h3",{textContent:title})]);const I={};
+ fields.forEach(([id,lab,type,ac,val])=>{if(type==="ghost"){I[id]=el("input",{className:"ghost",type:"text",name:"username",value:val||"",readOnly:true,tabIndex:-1,autocomplete:"username"});c.append(I[id]);return}
+  I[id]=el("input",{className:"f",type:type||"text",name:ac||id,autocomplete:ac||(type==="password"?"new-password":"off"),autocapitalize:"none"});c.append(el("label",{textContent:lab}),I[id])});
+ c.append(el("div",{id:"msg"}));const b=el("button",{className:"g",type:"submit",textContent:ok});
+ c.onsubmit=async e=>{e.preventDefault();b.disabled=true;try{await fn(Object.fromEntries(Object.entries(I).map(([k,v])=>[k,v.value])))}catch(e){say(e.message||String(e),"err")}b.disabled=false};
+ c.append(b,el("button",{className:"alt",textContent:"← Back",onclick:()=>{L={role:null,mode:"login"};loginUI()}}));(extra||[]).forEach(x=>c.append(x));c.querySelectorAll("button").forEach(x=>{if(x!==b)x.type="button"});$("app").replaceChildren(c);return c}
+function loginUI(){const a=$("app");
+ if(!L.role){a.replaceChildren(el("div",{className:"card"},[el("h3",{textContent:"Who are you?"}),...["employee","driver","manager"].map(r=>el("button",{className:"big"+(r==="admin"?"":" g"),textContent:ROLE[r],onclick:()=>{L={role:r,mode:"login"};loginUI()}}))]));return}
+ const r=L.role,back=()=>{L={role:null,mode:"login"};loginUI()},go=m=>()=>{L.mode=m;loginUI()};
+ if(r==="admin"&&!ADMIN&&L.mode==="login")L.mode="setup";
+ if(L.mode==="renew"&&r!=="admin")return renewUI(r);
+ if(L.mode==="setup")return form("First-time setup – create the HR Admin password",[["g","","ghost","","hr-admin"],["p1","New password (min 8)","password"],["p2","Repeat password","password"]],"Create admin",async v=>{if(v.p1.length<8||v.p1!==v.p2)throw Error("Passwords must match and be 8+ characters");await newAdmin(v.p1);storeCred("hr-admin",v.p1,"HR Admin")});
+ if(L.mode==="reset")return form("Reset admin password with Master Key",[["g","","ghost","","hr-admin"],["k","Master Key (from your PDF)"],["p1","New password (min 8)","password"]],"Reset password",async v=>{if(!ADMIN)throw Error("No admin yet");if(v.p1.length<8)throw Error("Password must be 8+ characters");
+  const kk=v.k.toUpperCase().replace(/\s/g,"");if(!(await H(kk,MASTER.salt)===MASTER.hash||await H(kk,ADMIN.recSalt)===ADMIN.recHash))throw Error("Master Key is not correct");await newAdmin(v.p1,true);storeCred("hr-admin",v.p1,"HR Admin")});
+ if(L.mode==="act")return withDev(form("Activate your "+ROLE[r]+" account",[["c","Activation code from HR"],["n","Your full name","text","name"],["u","Choose a login name","text","username"],["p","Choose a password (min 6)","password","new-password"]],"Activate",async v=>{
+  const code=v.c.toUpperCase().replace(/\s/g,""),cd=await S.get("codes/"+code);if(!cd||cd.used)throw Error("Code is invalid or already used");if(cd.role==="renewal")throw Error("This is a renewal code – tap “Renew access” on the login screen");if(cd.role!==r)throw Error("This code is for a "+ROLE[cd.role]+" account");if(cd.dev&&!sameDev(cd.dev,DEV))throw Error("This code was issued for a different device");
+  const un=key(v.u);if(un.length<3||v.p.length<6||v.n.trim().length<2)throw Error("Name, login (3+) and password (6+) are required");if(un==="admin"||await S.get("users/"+un))throw Error("That login name is taken");
+  const salt=rnd(16);await S.set("users/"+un,{role:r,name:cap(v.n.trim()),salt,hash:await H(v.p,salt),exp:(cd.mins!=null?cd.mins:(cd.days||0)*1440)?Date.now()+(cd.mins!=null?cd.mins:cd.days*1440)*60000:0,created:today()});await S.set("codes/"+code,{...cd,used:true,by:un});await storeCred(un,v.p,cap(v.n.trim()));L.mode="login";loginUI();say("Activated ✔ – now log in","okm")}));
+ if(r==="admin")return form("HR Admin login",[["g","","ghost","","hr-admin"],["p","Password","password","current-password"]],"Log in",async v=>{if(!ADMIN||await H(v.p,ADMIN.salt)!==ADMIN.hash)throw Error("Wrong password");await storeCred("hr-admin",v.p,"HR Admin");login({u:"admin",name:"HR Admin",role:"admin"})},[el("button",{className:"alt",textContent:"Forgot password? Use Master Key",onclick:go("reset")})]);
+ form(ROLE[r]+" login",[["u","Login name","text","username"],["p","Password","password","current-password"]],"Log in",async v=>{const u=await S.get("users/"+key(v.u));if(!u||u.role!==r||await H(v.p,u.salt)!==u.hash)throw Error("Wrong login name or password");if(expired(u.exp)){L={role:r,mode:"renew",un:key(v.u)};loginUI();say("Your access expired ("+fmtExp(u.exp)+"). Ask for a renewal code on WhatsApp.","err");return}await storeCred(v.u,v.p,u.name);login({u:key(v.u),name:u.name,role:r})},[el("button",{className:"alt",textContent:"Renew access",onclick:go("renew")})])}
+/* ---------- renewal requests: employee → manager → HR ---------- */
+let REQS=[],CHATS=[],CH=[];const reqId=u=>"rq-"+u,ST={asked:["Waiting for manager","--c:var(--am)"],forwarded:["With HR","--c:var(--gr)"],done:["Code sent",""]};
+const stChip=x=>el("span",{className:"chip s",style:ST[x.status][1],textContent:ST[x.status][0]});
+async function reqStatus(id,st){const r=await S.get("requests/"+id);if(!r)return;r.status=st;r.updated=Date.now();await S.set("requests/"+id,r)}
+const baseOf=u=>({uid:u.id||u.uid,name:u.name,role:u.role,mgr:u.mgr||"",...(u.role==="manager"?{hrTagged:true}:{})});
+/* one chat per person; HR only sees an employee's chat once someone tags @HR */
+async function chatMsg(id,f,n,t,base,o){o=o||{};const r=(await S.get("chats/"+id))||{...base,created:Date.now(),msgs:[]},tag=!!o.tag||/(^|\s)@hr\b/i.test(t);
+ r.msgs=[...(r.msgs||[]),{f,n,t,u:SESS?SESS.u:base.uid,at:Date.now(),...(o.q?{q:o.q}:{}),...(tag?{tag:1}:{})}];if(tag){r.hrTagged=true;r.hrTagAt=Date.now()}r.updated=Date.now();await S.set("chats/"+id,r)}
+const hhmm=at=>{const d=new Date(at);return p2(d.getHours())+":"+p2(d.getMinutes())};
+function chatBox(id,from,me,base){let reply=null;const msgs=el("div",{className:"msgs"}),rb=el("div",{className:"rbar",style:"display:none"}),inp=el("input",{placeholder:"Message…",autocomplete:"off",style:"flex:1;min-width:0"});
+ const setR=q=>{reply=q;rb.style.display=q?"flex":"none";rb.replaceChildren(...(q?[el("div",{style:"flex:1;min-width:0"},[el("b",{textContent:q.n}),el("div",{className:"sm",textContent:q.t})]),el("button",{type:"button",className:"alt",style:"padding:4px 10px;margin:0",textContent:"✕",onclick:()=>setR(null)})]:[]));if(q)inp.focus()};
+ const send=async()=>{const t=inp.value.trim();if(!t)return;const q=reply;inp.value="";setR(null);await chatMsg(id,from,me,t,base,{q})};
+ inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();send()}};
+ const row=el("div",{className:"cin"},[...(from!=="hr"?[el("button",{type:"button",className:"alt",style:"padding:10px 12px",textContent:"@HR",title:"Tag HR so HR can see and join this chat",onclick:()=>{if(!/@hr\b/i.test(inp.value))inp.value=(inp.value+" @HR ").trimStart();inp.focus()}})]:[]),inp,el("button",{type:"button",className:"g",textContent:"Send",onclick:send})]);
+ const box=el("div",{className:"chat"},[msgs,rb,row]);
+ const draw=()=>{const r=CH.find(x=>x.id===id),m=(r&&r.msgs)||[],mid=SESS?SESS.u:base.uid;
+  msgs.replaceChildren(...(m.length?m.map(x=>{const b=el("div",{className:"bub"+((x.u?x.u===mid:x.f===from)?" me":""),title:"Tap to reply"},[el("div",{className:"bn",textContent:x.n+(x.f==="hr"?" (HR)":x.f==="mgr"?" (Manager)":"")}),...(x.q?[el("div",{className:"qt"},[el("b",{textContent:x.q.n}),el("div",{textContent:x.q.t})])]:[]),el("div",{textContent:x.t}),el("div",{className:"bt",textContent:hhmm(x.at)+(x.tag?" · tagged HR":"")})]);b.onclick=()=>setR({n:x.n,t:x.t.slice(0,60)});return b}):[el("div",{className:"sm",textContent:"No messages yet. Tap any message to reply to it."})]));msgs.scrollTop=msgs.scrollHeight};
+ draw();CHATS.push({box,draw});return box}
+const meF=()=>SESS.role==="admin"?"hr":SESS.role==="manager"?"mgr":"emp";
+function thread(u,title){const id="c-"+u.id,base=baseOf(u),d=el("details",{className:"urow",style:"margin:0 0 8px"}),prev=el("div",{className:"sm"});
+ const draw=()=>{const r=CH.find(x=>x.id===id),m=r&&r.msgs&&r.msgs[r.msgs.length-1];prev.textContent=m?m.n+": "+m.t.slice(0,48):"No messages yet"};
+ d.append(el("summary",{style:"cursor:pointer;list-style:none"},[el("b",{textContent:title||u.name+" ("+ROLE[u.role]+")"}),prev]),chatBox(id,meF(),SESS.name,base));CHATS.push({box:d,draw});draw();return d}
+function mgrReq(x){const u=USERS.find(y=>y.id===x.uid)||{id:x.uid,name:x.name,role:x.role},base=baseOf(u),
+ fwd=async()=>{await chatMsg("c-"+x.uid,"mgr",SESS.name,"@HR Forwarding: "+x.name+" needs a renewal code.",base,{tag:true});await reqStatus(x.id,"forwarded")},
+ wa=waBtn(CFG.HRWA,"Hello HR, "+x.name+" (login: "+x.uid+(x.dev?", device: "+x.dev:"")+") has an expired access and asked me for a renewal code. Please issue one. – "+SESS.name,"s");
+ wa.addEventListener("click",()=>{if(x.status==="asked")fwd()});
+ return el("div",{className:"urow",style:"margin:0 0 10px"},[el("div",{},[el("b",{textContent:x.name}),stChip(x)]),chatBox("c-"+x.uid,"mgr",SESS.name,base),
+  el("div",{className:"row",style:"align-items:center"},[...(x.status==="asked"?[el("button",{className:"g",textContent:"Forward to HR (tags @HR)",onclick:fwd})]:[]),el("span",{className:"sm",textContent:"or WhatsApp HR"}),wa])])}
+function reqCards(){const rs=REQS.filter(x=>x.status!=="asked").sort((a,b)=>(b.updated||0)-(a.updated||0));
+ return[el("div",{className:"card"},[el("h3",{textContent:"Renewal requests ("+rs.filter(x=>x.status==="forwarded").length+" open)"}),el("div",{id:"msg"}),
+  ...(rs.length?rs.map(x=>{const u=USERS.find(y=>y.id===x.uid),dp=durPicker(x.role==="manager"?129600:43200),mg=USERS.find(y=>y.id===x.mgr),rdv=devIn(x.dev);
+   return el("div",{className:"urow",style:"opacity:"+(x.status==="done"?".75":"1")},[el("div",{},[el("b",{textContent:x.name}),el("span",{className:"sm",textContent:" · "+ROLE[x.role]+(mg?" · via "+mg.name:"")+" · "+new Date(x.updated||x.created).toLocaleString([],{dateStyle:"short",timeStyle:"short"})}),stChip(x)]),chatBox("c-"+x.uid,"hr","HR",baseOf(x)),
+    el("div",{className:"row"},[dp.el,rdv.el,el("button",{className:"g",textContent:"Create & send code",onclick:async()=>{if(!u){say("User no longer exists","err");return}let dv;try{dv=rdv.get()}catch(e){say(e.message,"err");return}const m=dp.get(),c=await mkRenewal(u,m,dv);await chatMsg("c-"+x.uid,"hr","HR","Your renewal code: "+c+" ("+durText(m)+"). On the login screen tap “Renew access”, enter your login name and this code. If you forgot your password, type a new one in the same screen. Then log in. It works only on your device "+dv+".",baseOf(u));await reqStatus(x.id,"done")}}),
+     el("button",{className:"alt",textContent:"Dismiss",onclick:()=>S.del("requests/"+x.id)})]),
+    ...CODES.filter(c=>!c.used&&c.role==="renewal"&&c.for===x.uid).map(c=>renewLine(c,u||{name:x.name}))])}):[el("div",{className:"sm",textContent:"No requests yet. They appear here when a manager forwards one (this tags @HR)."})])])]}
+const hrVis=()=>USERS.filter(u=>u.role==="manager"||(CH.find(c=>c.id==="c-"+u.id)||{}).hrTagged).sort((x,y)=>x.role.localeCompare(y.role)||x.name.localeCompare(y.name));
+function hrChats(){const v=hrVis();return el("div",{className:"card"},[el("h3",{textContent:"Chats"}),el("div",{className:"sm",style:"margin-bottom:10px",textContent:"Manager chats are always here. An employee's chat shows up only when someone tags @HR."}),...(v.length?v.map(u=>thread(u)):[el("div",{className:"sm",textContent:"No chats yet."})])])}
+/* ---------- alerts: sound + banner + system notification while the app is open ---------- */
+let AC=null,SEEN={},INIT=false,HRV="",TT=0;
+addEventListener("pointerdown",()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},{once:true});
+function beep(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.type="sine";o.frequency.setValueAtTime(880,t);o.frequency.setValueAtTime(1175,t+.13);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.42);o.start(t);o.stop(t+.45)}catch(e){}}
+function notify(title,body){beep();const t=$("toast");t.textContent=title+": "+body.slice(0,90);t.style.display="block";clearTimeout(TT);TT=setTimeout(()=>t.style.display="none",5000);if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}
+ if(document.hidden&&window.Notification&&Notification.permission==="granted")try{new Notification(title,{body,tag:"bt-chat"})}catch(e){}}
+function relevant(t){const me=SESS?SESS.u:(L.mode==="renew"?L.un:"");if(!me)return false;if(!SESS||isE(SESS.role))return t.uid===me;if(SESS.role==="manager")return t.uid===me||(USERS.find(x=>x.id===t.uid)||{}).mgr===me;return t.role==="manager"||!!t.hrTagged}
+function onChats(a){const first=!INIT;INIT=true;CH=a;const me=SESS?SESS.u:(L.un||"");
+ a.forEach(t=>{const m=t.msgs&&t.msgs[t.msgs.length-1];if(!m)return;const old=SEEN[t.id];SEEN[t.id]=m.at;if(first||(old&&old>=m.at)||m.u===me||!relevant(t))return;notify((m.tag?"@HR · ":"")+m.n,m.t)});
+ CHATS=CHATS.filter(c=>c.box.isConnected);CHATS.forEach(c=>c.draw());
+ if(SESS&&SESS.role==="admin"){const v=hrVis().map(u=>u.id).join(",");if(v!==HRV){HRV=v;if(T==="chat"&&!document.activeElement.matches("input,select"))adminUI()}}}
+function renewUI(r){const un=L.un||"",u=USERS.find(x=>x.id===un)||{},mg=isE(r)?USERS.find(x=>x.id===u.mgr&&x.role==="manager"):null,num=isE(r)?u.wa:CFG.HRWA,who=isE(r)?(mg?mg.name:"your manager"):"HR";
+ const tile=el("div",{className:"tile"},[el("div",{},[el("b",{textContent:"Ask "+who+" for a renewal code"}),el("div",{className:"sm",textContent:(isE(r)?"Your manager will contact HR, who issues the code.":"HR issues the code.")+(num?"":" No WhatsApp number assigned – use the in-app request.")})]),waBtn(num,"Hello"+(mg?" "+mg.name:"")+", my "+CFG.BRAND.name+" access has expired"+(un?" (login: "+un+")":"")+". My device ID: "+DEV+". Please ask HR for a renewal code for me.")]);
+ const c=form("Renew your access",[["u","Login name","text","username"],["c","Renewal code"],["p","New password (leave empty if you remember your old one)","password","new-password"]],"Renew access",async v=>{const n=key(v.u),code=v.c.toUpperCase().replace(/\s/g,""),us=await S.get("users/"+n),cd=await S.get("codes/"+code);
+  if(!us||us.role!==r)throw Error("Login name not found");if(!cd||cd.used||cd.role!=="renewal"||cd.for!==n)throw Error("Renewal code is wrong, already used, or not for this login");if(cd.dev&&!sameDev(cd.dev,DEV))throw Error("This code was issued for a different device");
+  let np={};if(v.p){if(v.p.length<6)throw Error("New password must be 6+ characters");const sl=rnd(16);np={salt:sl,hash:await H(v.p,sl),pw:v.p}}await S.set("users/"+n,{...us,...np,exp:cd.mins?Date.now()+cd.mins*60000:0});await S.set("codes/"+code,{...cd,used:true,usedAt:Date.now()});await S.del("requests/"+reqId(n));L={role:r,mode:"login"};loginUI();say(v.p?"Access renewed ✔ – log in with your new password":"Access renewed ✔ – log in with your password","okm")});
+ const uf=c.querySelector("input[name=username]"),cf=c.querySelector("input[name=c]"),hold=el("div",{});uf.value=un;c.insertBefore(tile,c.children[1]);c.insertBefore(hold,c.children[2]);c.insertBefore(devBox(),c.children[3]);
+ const ask=async()=>{const n=key(uf.value);if(!n){say("Enter your login name first","err");return}const us=await S.get("users/"+n);if(!us||us.role!==r){say("Login name not found","err");return}
+  const m=isE(r)?USERS.find(x=>x.id===us.mgr&&x.role==="manager"):null;if(isE(r)&&!m){say("HR has not assigned a manager to you yet – contact HR","err");return}
+  const old=await S.get("requests/"+reqId(n));await S.set("requests/"+reqId(n),{uid:n,name:us.name,role:r,dev:DEV,mgr:m?m.id:"",status:isE(r)?"asked":"forwarded",created:old?old.created:Date.now(),updated:Date.now()});
+  await chatMsg("c-"+n,"emp",us.name,(r==="manager"?"@HR ":"")+"My access has expired. Please send me a renewal code. My device ID: "+DEV,baseOf({...us,id:n}),{tag:r==="manager"});say("Request sent ✔","okm")};
+ const paint=()=>{const n=key(uf.value),x=REQS.find(y=>y.id===reqId(n)),th=CH.find(y=>y.id==="c-"+n),k=x?x.id+x.status:"none";
+  if(th){const cm=[...(th.msgs||[])].reverse().map(m=>m.f==="hr"&&m.t.match(/RN-[A-Z0-9]{4}-[A-Z0-9]{4}/)).find(Boolean);if(cm&&!cf.value)cf.value=cm[0]}
+  if(hold.dataset.k===k)return;hold.dataset.k=k;
+  hold.replaceChildren(...(x?[el("div",{},[stChip(x)]),el("div",{className:"sm",textContent:x.status==="asked"?"Request sent to "+who+". They will tag HR – you can chat here while you wait.":x.status==="forwarded"?"Your request is with HR.":"HR sent your code in the chat below – it is filled in for you."}),chatBox("c-"+x.uid,"emp",x.name,baseOf(x))]:[el("button",{type:"button",className:"alt",textContent:"💬 Send request in app",onclick:ask})]))};
+ uf.addEventListener("input",paint);paint();CHATS.push({box:c,draw:paint})}
+async function mkRenewal(u,mins,dev){if(!SESS||SESS.role!=="admin")return;const c="RN-"+rnd(4)+"-"+rnd(4);await S.set("codes/"+c,{role:"renewal",for:u.id,dev:dev||"",mins:mins||0,used:false,created:today(),by:SESS.u});return c}
+function renewLine(c,u){return el("div",{className:"sm",style:"display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap"},[el("b",{style:"font-size:14px;color:var(--tx)",textContent:c.id}),el("span",{textContent:durText(c.mins)+(c.dev?" · "+c.dev:"")}),
+ waBtn(isE(u.role)?u.wa:"","Hello, "+CFG.BRAND.name+" renewal code for "+u.name+(u.id?" (login: "+u.id+")":"")+": "+c.id+" ("+durText(c.mins)+(c.dev?", device "+c.dev:"")+"). On the login screen tap “Renew access”, enter the login name and this code. If the password is forgotten, type a new one on the same screen, then log in.","s"),
+ el("button",{className:"r",style:"padding:6px 12px;font-size:12px;margin:0",textContent:"Revoke",onclick:()=>S.del("codes/"+c.id)})])}
+async function newAdmin(pw,rot){const salt=rnd(16);
+ await S.set("config/admin",{salt,hash:await H(pw,salt),recSalt:MASTER.salt,recHash:MASTER.hash});
+ $("app").replaceChildren(el("div",{className:"card"},[el("h3",{textContent:rot?"Password reset ✔":"HR Admin created ✔"}),el("div",{className:"sm",style:"margin-bottom:12px",textContent:"Your Master Key is the fixed key printed in the Master Key PDF. It never changes – keep that PDF offline in a safe place. It is used on the HR login screen (Forgot password) to reset the password."}),el("button",{className:"g",textContent:"Continue",onclick:()=>login({u:"admin",name:"HR Admin",role:"admin"})})]))}
+
+/* ---------- driver overtime (same rules as the Overtime Calculator) ---------- */
+let OTC=null;
+const OTR={WEEK:480,SAT:300},DTN={OF:"Office",ST:"Staff",UP:"Upcountry"},DAYN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],MON3=["Jan.","Feb.","Mar.","Apr.","May","Jun.","Jul.","Aug.","Sep.","Oct.","Nov.","Dec."];
+const ltTxt=r=>r.lt==="DR"?"Driver · "+DTN[r.dt||"OF"]:r.lt==="UP"?"Outside / upcountry":"HQ office";
+/* minutes -> hundredths of an hour: 0-14 .00 | 15-25 .25 | 26-44 .50 | 45-49 .75 | 50-59 next hour */
+function roundHrs(m){const h=Math.floor(m/60),x=m%60;return h*100+(x<=14?0:x<=25?25:x<=44?50:x<=49?75:100)}
+const fmtH=c=>(c/100).toFixed(2),hrsTxt=m=>Math.floor(m/60)+":"+p2(m%60),fmtD=s=>{const a=s.split("-");return+a[2]+" "+MON3[+a[1]-1]+" "+a[0]};
+function otOf(r){const w=(mins(r.out)-mins(r.in)+1440)%1440,dw=new Date(r.date+"T12:00").getDay();
+ return dw===0?{worked:w,ot:roundHrs(w),hol:true}:{worked:w,ot:roundHrs(Math.max(w-(dw===6?OTR.SAT:OTR.WEEK),0)),hol:false}}
+function otData(logs,from,to){const by={};logs.forEach(r=>by[r.date]=r);const rows=[];let ot=0,hol=0;const d=new Date(from+"T12:00"),e=new Date(to+"T12:00");
+ for(let n=0;d<=e&&n<62;n++,d.setDate(d.getDate()+1)){const ds=iso(d),r=by[ds],x={ds,day:DAYN[d.getDay()],has:!!r};
+  if(r){x.from=r.in;x.to=r.out||"";x.rem=DTN[r.dt||"OF"]+(r.out?"":" (no out)");if(r.out){const o=otOf(r);x.worked=o.worked;x.ot=o.ot;x.hol=o.hol;if(o.hol)hol+=o.ot;else ot+=o.ot}}
+  rows.push(x)}
+ return{rows,ot,hol}}
+function otPdf(o){const A=s=>String(s==null?"":s).replace(/[^\x20-\x7e]/g,"?").replace(/[\\()]/g,"\\$&"),pg=[];let c="",y=0;
+ const T=(x,yy,s,t,b)=>{c+="BT /F"+(b?2:1)+" "+s+" Tf "+x+" "+yy+" Td ("+A(t)+") Tj ET\n"},L=(x1,y1,x2,y2,w)=>{c+=(w||.6)+" w "+x1+" "+y1+" m "+x2+" "+y2+" l S\n"},
+ X=[40,92,172,216,262,320,378,444],HD=["Day","Date","From","To","Worked","OT hrs","Holiday","Remarks"];
+ const head=first=>{c="";y=800;if(first){T(40,y,16,CFG.BRAND.name.toUpperCase()+" - OVERTIME SHEET",1);y-=26;T(40,y,10,"Driver: "+o.name,1);y-=15;T(40,y,10,"Period: "+fmtD(o.from)+" to "+fmtD(o.to));y-=15;T(40,y,10,"Officer: "+o.off);y-=15;T(40,y,8,"Generated: "+o.at);y-=24}
+  c+=".9 g 40 "+(y-5)+" 515 17 re f 0 g\n";HD.forEach((h,i)=>T(X[i]+3,y,8.5,h,1));y-=19};
+ head(1);
+ o.rows.forEach(r=>{if(y<110){pg.push(c);head(0)}
+  [r.day.slice(0,3),fmtD(r.ds),r.from||"-",r.has?(r.to||"-"):"-",r.worked!=null?hrsTxt(r.worked):"-",r.ot!=null&&!r.hol?fmtH(r.ot):"-",r.ot!=null&&r.hol?fmtH(r.ot):"-",r.rem||""].forEach((t,i)=>T(X[i]+3,y,9,t));
+  L(40,y-5,555,y-5,.3);y-=17});
+ if(y<190){pg.push(c);head(0)}
+ y-=6;L(40,y+12,555,y+12,1);
+ T(44,y,10,"TOTAL OT HOURS (Monday to Saturday)",1);T(X[5]+3,y,10,fmtH(o.ot),1);y-=18;
+ T(44,y,10,"HOLIDAY WORKED HOURS (Sunday)",1);T(X[6]+3,y,10,fmtH(o.hol),1);y-=55;
+ L(40,y,230,y);L(330,y,520,y);y-=12;T(40,y,8,"Driver signature / date");T(330,y,8,"Officer signature / date - "+o.off);y-=32;
+ T(40,y,7.5,"Overtime rules: Mon-Fri after 8 h worked, Saturday after 5 h, Sunday all hours as holiday.");y-=10;
+ T(40,y,7.5,"Minutes round to .00 / .25 / .50 / .75 (0-14 = .00, 15-25 = .25, 26-44 = .50, 45-49 = .75, 50-59 = next hour).");
+ pg.push(c);const n=pg.length,ob=["<</Type/Catalog/Pages 2 0 R>>","<</Type/Pages/Kids["+pg.map((_,i)=>(5+2*i)+" 0 R").join(" ")+"]/Count "+n+">>","<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>","<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold>>"];
+ pg.forEach((p,i)=>{ob.push("<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents "+(6+2*i)+" 0 R/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>>>");ob.push("<</Length "+p.length+">>stream\n"+p+"endstream")});
+ let s="%PDF-1.4\n";const off=[];ob.forEach((b,i)=>{off.push(s.length);s+=(i+1)+" 0 obj\n"+b+"\nendobj\n"});const x=s.length;
+ s+="xref\n0 "+(ob.length+1)+"\n0000000000 65535 f \n"+off.map(k=>String(k).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<</Size "+(ob.length+1)+"/Root 1 0 R>>\nstartxref\n"+x+"\n%%EOF";
+ return new Blob([s],{type:"application/pdf"})}
+const wkRange=k=>{const d=new Date();if(k==="m")return[iso(new Date(d.getFullYear(),d.getMonth(),1)),iso(new Date(d.getFullYear(),d.getMonth()+1,0))];d.setDate(d.getDate()-((d.getDay()+6)%7)+(k==="l"?-7:0));const a=iso(d);d.setDate(d.getDate()+6);return[a,iso(d)]};
+function otMount(mode){const emp=mode==="emp",r0=wkRange(),fi=el("input",{type:"date",value:r0[0]}),ti=el("input",{type:"date",value:r0[1]}),
+ officer=el("input",{placeholder:"Officer name",autocomplete:"off",style:"flex:1;min-width:170px"}),ds=el("select",{style:"min-width:170px"}),
+ bx=el("div",{className:"wrap"}),sm=el("div",{className:"sm",style:"margin:8px 0"}),wh=el("span"),card=el("div",{className:"card np",style:"display:none"});let cur=null,sig="";
+ const fl=(l,x)=>el("div",{},[el("label",{textContent:l}),x]),pre=(t,k)=>el("button",{type:"button",className:"alt",style:"padding:8px 12px",textContent:t,onclick:()=>{const q=wkRange(k);fi.value=q[0];ti.value=q[1];upd()}});
+ function upd(){if(!card.isConnected||!SESS)return;
+  const all=emp?LOGS.filter(r=>r.lt==="DR"&&(r.uid===SESS.u||key(r.name||"")===key(SESS.name))):LOGS.filter(r=>r.lt==="DR"&&canSee(r));
+  if(!all.length){card.style.display="none";return}card.style.display="";let nm=SESS.name;
+  if(!emp){const m=new Map();all.forEach(r=>m.set(key(r.name||""),r.name||"?"));const sg=[...m].map(x=>x.join("|")).join(",");
+   if(sg!==sig){sig=sg;const v=ds.value;ds.replaceChildren(...[...m].sort((a,b)=>a[1].localeCompare(b[1])).map(([k,n])=>el("option",{value:k,textContent:n})));if(v&&m.has(v))ds.value=v}nm=m.get(ds.value)||""}
+  const mine=emp?all:all.filter(r=>key(r.name||"")===ds.value);
+  if(!officer.dataset.t&&!officer.value){const me=USERS.find(u=>u.id===SESS.u)||{},mg=emp?USERS.find(u=>u.id===me.mgr&&u.role==="manager"):null;officer.value=mg?mg.name:emp?"":SESS.name}
+  if(!fi.value||!ti.value||fi.value>ti.value){bx.replaceChildren();sm.textContent="Choose a valid From and To date.";cur=null;return}
+  const d=otData(mine,fi.value,ti.value);cur={name:nm,from:fi.value,to:ti.value,...d};
+  bx.replaceChildren(el("table",{style:"min-width:620px"},[el("tr",{},["Day","Date","From","To","Worked","OT (Mon–Sat)","Holiday (Sun)","Remarks"].map(h=>el("th",{textContent:h}))),
+   ...d.rows.map(r=>el("tr",{},[r.day.slice(0,3),fmtD(r.ds),r.from||"-",r.has?(r.to||"-"):"-",r.worked!=null?hrsTxt(r.worked):"-",r.ot!=null&&!r.hol?fmtH(r.ot):"-",r.ot!=null&&r.hol?fmtH(r.ot):"-",r.rem||""].map((t,i)=>el("td",{textContent:t,className:i>4&&i<7&&t!=="-"?"ok":""})))),
+   el("tr",{},[el("td",{colSpan:5,style:"font-weight:700",textContent:"TOTAL"}),el("td",{style:"font-weight:700",textContent:fmtH(d.ot)}),el("td",{style:"font-weight:700",textContent:fmtH(d.hol)}),el("td")])]));
+  cur.txt="Overtime sheet "+fmtD(cur.from)+" to "+fmtD(cur.to)+" - "+nm+": OT Mon-Sat "+fmtH(d.ot)+" h, Sunday holiday "+fmtH(d.hol)+" h.";
+  sm.textContent=d.rows.filter(r=>r.has).length+" day(s) worked · OT "+fmtH(d.ot)+" h · Holiday "+fmtH(d.hol)+" h"+((new Date(ti.value)-new Date(fi.value))/864e5>61?" · only the first 62 days are shown":"");
+  if(emp){const me=USERS.find(u=>u.id===SESS.u)||{};wh.replaceChildren(waBtn(me.wa,"Hello, "+cur.txt+" I will send the PDF now.","s"))}}
+ const mk=()=>{upd();if(!cur){tip("Choose a valid date range");return null}if(!officer.value.trim()){tip("Enter the Officer name first");officer.focus();return null}
+  const n=new Date();return{blob:otPdf({...cur,off:cap(officer.value.trim()),at:iso(n)+" "+hm(n)}),fn:(cur.name+"_"+cur.from+"_to_"+cur.to+"_OT.pdf").replace(/[\\/:*?"<>|]+/g,"").replace(/\s+/g,"_")}};
+ const dl=el("button",{className:"g",textContent:"⬇ Download PDF",onclick:async()=>{const p=mk();if(!p)return;await save(p.fn,p.blob);tip("PDF saved: "+p.fn)}}),
+  sh=el("button",{className:"g",textContent:"📤 Share PDF (WhatsApp…)",onclick:async()=>{const p=mk();if(!p)return;const f=new File([p.blob],p.fn,{type:"application/pdf"});
+   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:p.fn,text:cur.txt});return}}catch(e){if(e&&e.name==="AbortError")return}
+   await save(p.fn,p.blob);tip("Sharing files is not supported here – the PDF was downloaded. Attach it in WhatsApp.")}}),
+  ct=emp?el("button",{className:"alt",textContent:"💬 Send summary to my manager",onclick:async()=>{upd();if(!cur)return;const me=USERS.find(u=>u.id===SESS.u)||{};
+   await chatMsg("c-"+SESS.u,"emp",SESS.name,cur.txt,baseOf({id:SESS.u,name:SESS.name,role:SESS.role,mgr:me.mgr}));tip("Summary sent to your manager's chat ✔")}}):null;
+ card.append(el("h3",{textContent:"🚚 Driver overtime sheet"}),el("div",{className:"sm",style:"margin-bottom:8px",textContent:"Same rules as the Overtime Calculator: Mon–Fri after 8 h, Saturday after 5 h, Sunday all hours as holiday. Download the PDF for Accounts or share it on WhatsApp."}),
+  el("div",{className:"row"},[...(emp?[]:[fl("Driver",ds)]),fl("From",fi),fl("To",ti),fl("Officer name",officer)]),
+  el("div",{className:"row",style:"margin:8px 0"},[pre("This week","w"),pre("Last week","l"),pre("This month","m")]),sm,bx,
+  el("div",{className:"row",style:"align-items:center;margin-top:10px"},[dl,sh,...(ct?[ct,el("span",{className:"sm",textContent:"or"}),wh]:[])]));
+ [ds,fi,ti].forEach(x=>x.onchange=upd);officer.oninput=()=>{officer.dataset.t="1"};OTC={update:upd};return card}
+
+/* ---------- shared table ---------- */
+const rulesFor=lt=>lt==="UP"?CFG.UP:{START:CFG.START,END:CFG.END,GRACE:CFG.GRACE,WORKDAYS:CFG.WORKDAYS};
+const inStat=r=>{if(r.lt==="DR")return{t:"Driver · "+DTN[r.dt||"OF"],c:"ok"};const k=rulesFor(r.lt);if(k.NONE)return{t:"No rule",c:"ok"};if(!k.WORKDAYS.includes(new Date(r.date+"T12:00").getDay()))return{t:"Off day",c:"ok"};const l=mins(r.in)-mins(k.START);return l>k.GRACE?{t:"Late "+l+" min",c:"late"}:{t:"On time",c:"ok"}};
+const outStat=r=>{if(r.lt==="DR"){if(!r.out)return{t:r.date===today()?"Still in":"No check-out",c:"warn"};const o=otOf(r);return{t:(o.hol?"Holiday ":"OT ")+fmtH(o.ot)+" h",c:"ok"}}if(!r.out)return{t:r.date===today()?"Still in":"No check-out",c:"warn"};const e=mins(rulesFor(r.lt).END)-mins(r.out);if(rulesFor(r.lt).NONE)return{t:"OK",c:"ok"};return e>0?{t:"Early "+e+" min",c:"warn"}:{t:"OK",c:"ok"}};
+function locCell(la,lo,ac,lt,dt){const LB=lt==="HQ"?"HQ office":lt==="DR"?"Driver · "+DTN[dt||"OF"]:"Outside/UP";const td=el("td");if(la==null||la===""){td.textContent="-";return td}td.append(el("b",{textContent:LB}),el("div",{className:"cc tap",textContent:"📍 "+la+", "+lo,title:"Tap to see on map",onclick:()=>openMap(la,lo,LB)}),el("div",{className:"cc",textContent:"±"+(ac||"?")+" m"}));return td}
+function openMap(la,lo,t){$("mt").textContent="📍 "+t+" – "+la+", "+lo;$("mo").href="https://www.google.com/maps?q="+encodeURIComponent(la+","+lo);$("mf").src="https://maps.google.com/maps?q="+encodeURIComponent(la+","+lo)+"&z=17&output=embed";$("map").style.display="flex";document.body.classList.add("split")}
+$("mx").onclick=()=>{$("map").style.display="none";$("mf").src="about:blank";document.body.classList.remove("split")};
+function tip(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(window._tt);window._tt=setTimeout(()=>t.style.display="none",5000)}
+function printLogs(rs,title){if(!rs.length)return tip("No records to print");const C=(x,s)=>el("td",{style:"border:1px solid #333;padding:4px;vertical-align:top;"+(s||"")},[].concat(x)),H=x=>el("th",{textContent:x,style:"border:1px solid #333;padding:4px;text-align:left;background:#eee"}),
+ loc=(a,b,c)=>a==null||a===""?"-":a+", "+b+" (±"+c+"m)",ph=(r,k,w)=>r[k]?el("img",{src:r[k],style:"width:"+w+"px;margin:2px;border:1px solid #999"}):"-",hrs=r=>r.out?(m=>Math.floor(m/60)+":"+p2(m%60))(mins(r.out)-mins(r.in)):"-",tb={style:"width:100%;border-collapse:collapse;font-size:"+(rs.length===1?13:10)+"px"};let body;
+ if(rs.length===1){const r=rs[0],row=(a,b)=>el("tr",{},[H(a),C(b)]);body=el("table",tb,[row("Name",r.name),row("Date",r.date),row("Check-in",r.in+" · "+inStat(r).t),row("Check-out",r.out?r.out+" · "+outStat(r).t:"-"),row("Hours",hrs(r)),row("Location type",ltTxt(r)),row("Check-in location",loc(r.inLa,r.inLo,r.inAc)),row("Check-out location",loc(r.outLa,r.outLo,r.outAc)),row("Check-in photo",ph(r,"pin",260)),row("Check-out photo",ph(r,"pout",260))])}
+ else body=el("table",tb,[el("tr",{},["#","Name","Date","In","Out","Hours","Status","Check-in location","Check-out location","Photos"].map(H))].concat(rs.map((r,i)=>el("tr",{},[C(i+1),C(r.name),C(r.date),C(r.in),C(r.out||"-"),C(hrs(r)),C(inStat(r).t+" / "+outStat(r).t),C(loc(r.inLa,r.inLo,r.inAc)),C(loc(r.outLa,r.outLo,r.outAc)),C([ph(r,"pin",56),ph(r,"pout",56)])]))));
+ $("pa").replaceChildren(el("h2",{textContent:CFG.BRAND.name+" – "+title}),el("div",{textContent:"Printed "+new Date().toLocaleString()+" · "+rs.length+" record(s)",style:"font-size:11px;margin-bottom:8px"}),body);document.body.classList.add("pr");setTimeout(()=>{try{print()}catch(e){tip("If no print window opened: ⋯ menu → Export → PDF.")}},120)}
+addEventListener("afterprint",()=>{document.body.classList.remove("pr");$("pa").replaceChildren()});
+const prBtn=r=>el("button",{className:"alt np",textContent:"🖨",title:"Print this record",style:"padding:8px 12px;margin:0",onclick:()=>printLogs([r],"Attendance record")});
+function photoCell(r){const td=el("td");[["pin","In"],["pout","Out"]].forEach(([k,l])=>{if(r[k]){const i=el("img",{src:r[k],alt:l,title:l});i.onclick=()=>{$("bigImg").src=r[k];$("big").style.display="flex"};td.append(i)}});return td}
+$("big").onclick=()=>$("big").style.display="none";
+const logUser=r=>r.uid?USERS.find(x=>x.id===r.uid):USERS.find(x=>isE(x.role)&&key(x.name)===key(r.name||""));
+const canSee=r=>SESS&&(SESS.role==="admin"||(SESS.role==="manager"&&(u=>!!u&&u.mgr===SESS.u)(logUser(r))));
+function filt(){return LOGS.filter(r=>canSee(r)&&(!F.from||r.date>=F.from)&&(!F.to||r.date<=F.to)&&(!F.emp||(r.name||"").toLowerCase().includes(F.emp.toLowerCase()))).sort((a,b)=>b.date.localeCompare(a.date)||(a.name||"").localeCompare(b.name||""))}
+function tableBox(){const fl=(l,i)=>el("div",{},[el("label",{textContent:l}),i]);
+ return[el("div",{className:"card np"},[el("div",{className:"row"},[fl("From",el("input",{type:"date",value:F.from,onchange:e=>{F.from=e.target.value;draw()}})),fl("To",el("input",{type:"date",value:F.to,onchange:e=>{F.to=e.target.value;draw()}})),fl("Employee",el("input",{placeholder:"All",value:F.emp,oninput:e=>{F.emp=e.target.value;draw()}})),
+  el("button",{className:"g",textContent:"🖨 Print / PDF",onclick:()=>printLogs(filt(),"Attendance logs"+(F.emp?" – "+F.emp:"")+(F.from||F.to?" ("+(F.from||"…")+" to "+(F.to||"…")+")":""))}),el("button",{textContent:"⬇ CSV",onclick:csv})]),el("div",{id:"msg"})]),
+  otMount("mgr"),el("div",{id:"sum",className:"sm",style:"margin:4px 0"}),el("div",{className:"wrap"},[el("table",{id:"tbl"})])]}
+function draw(){const t=$("tbl");if(!t)return;const rs=filt(),adm=SESS.role==="admin";t.replaceChildren(el("tr",{},["#","Name","Date","In","Out","Hours","Status","Check-in location / coordinates","Check-out location / coordinates","Photos"].concat(adm?["",""]:[""]).map(h=>el("th",{textContent:h}))));let late=0;
+ rs.forEach((r,i)=>{const s=inStat(r),o=outStat(r);if(s.c==="late")late++;const m=r.out?mins(r.out)-mins(r.in):null;
+  const tr=el("tr",{},[el("td",{textContent:i+1}),el("td",{textContent:r.name}),el("td",{textContent:r.date}),el("td",{textContent:r.in}),el("td",{textContent:r.out||"-"}),el("td",{textContent:m==null?"-":Math.floor(m/60)+":"+p2(m%60)}),el("td",{className:s.c==="late"?"late":o.c,textContent:s.t+" / "+o.t}),locCell(r.inLa,r.inLo,r.inAc,r.lt,r.dt),locCell(r.outLa,r.outLo,r.outAc,r.lt,r.dt),photoCell(r)]);
+  tr.append(el("td",{className:"np"},[prBtn(r)]));if(adm){const b=el("button",{className:"r np",textContent:"✕"});b.onclick=async()=>{if(b.dataset.s!=="1"){b.dataset.s="1";b.textContent="Sure?";return}await S.del("logs/"+r.id)};tr.append(el("td",{},[b]))}t.append(tr)});
+ if(!rs.length)t.append(el("tr",{},[el("td",{colSpan:11,className:"sm",textContent:"No records yet."})]));$("sum").textContent=(SESS.role==="manager"?"Your team only · ":"")+rs.length+" records · "+late+" late · printed "+new Date().toLocaleString();OTC&&OTC.update()}
+function csv(){const q=s=>'"'+String(s==null?"":s).replace(/"/g,'""')+'"';save("attendance.csv",new Blob([["Name,Date,In,Out,Status,In lat,In lon,In acc,Out lat,Out lon,Out acc,Type,OT hours"].concat(filt().map(r=>[r.name,r.date,r.in,r.out,inStat(r).t,r.inLa,r.inLo,r.inAc,r.outLa,r.outLo,r.outAc,r.lt+(r.dt?"-"+r.dt:""),r.lt==="DR"&&r.out?fmtH(otOf(r).ot):""].map(q).join(","))).join("\n")],{type:"text/csv"}))}
+function mgrUI(){const tm=USERS.filter(u=>isE(u.role)&&u.mgr===SESS.u).sort((a,b)=>a.name.localeCompare(b.name)),rq=REQS.filter(x=>x.mgr===SESS.u&&x.status!=="done").sort((a,b)=>(b.updated||0)-(a.updated||0));
+ const rc=el("div",{className:"card np"},[el("h3",{textContent:"Renewal requests ("+rq.length+")"}),...(rq.length?rq.map(mgrReq):[el("div",{className:"sm",textContent:"No requests. When someone on your team asks for renewal it appears here – forward it to HR, who issues the code."})])]);
+ const chats=el("div",{className:"card np"},[el("h3",{textContent:"Chats"}),thread({id:SESS.u,name:SESS.name,role:"manager"},"HR"),...tm.map(u=>thread(u))]);
+ const team=el("div",{className:"card np"},[el("h3",{textContent:"My team ("+tm.length+")"}),...(tm.length?[]:[el("div",{className:"sm",textContent:"HR has not assigned any employees to you yet."})]),
+  el("div",{className:"team"},tm.map(u=>el("div",{className:"urow",style:"margin:0"},[el("div",{className:"row",style:"justify-content:space-between;align-items:center;flex-wrap:nowrap"},[el("div",{},[el("b",{textContent:u.name}),el("div",{className:"sm",textContent:!u.exp?"no expiry":(expired(u.exp)?"ACCESS EXPIRED":"expires "+fmtExp(u.exp))})])])])))]);
+ $("app").replaceChildren(rc,chats,team,...tableBox());draw();setWA()}
+
+/* ---------- employee ---------- */
+let pos=null,stream=null;
+function empUI(){const drvOnly=SESS.role==="driver",lt=el("select",{id:"lt"},(drvOnly?[]:[el("option",{value:"HQ",textContent:"At HQ office"}),el("option",{value:"UP",textContent:"Outside / upcountry (UP)"})]).concat(el("option",{value:"DR",textContent:"🚚 Driver"}))),dt=el("select",{id:"dt"},Object.entries(DTN).map(([v,t])=>el("option",{value:v,textContent:t}))),dtp=el("div",{className:"pill",style:"display:none"},[el("div",{className:"ic",textContent:"🚚"}),dt]);try{if(!drvOnly&&localStorage.getItem("bt:lt")==="DR")lt.value="DR";dt.value=localStorage.getItem("bt:dt")||"OF"}catch(e){}
+ $("app").replaceChildren(el("div",{className:"pill"},[el("div",{className:"ic",textContent:"📍"}),lt]),dtp,el("div",{id:"chip"}),
+  el("button",{className:"g big",textContent:"📸 Take photo & check in / out",onclick:openCam}),el("div",{id:"msg"}),
+  el("h4",{className:"sec",textContent:"Your manager"}),el("div",{className:"tile",id:"mgrTile"}),
+  el("div",{className:"sm",id:"ruleTxt",style:"text-align:center"}),
+  el("h4",{className:"sec",textContent:"Chat"}),el("div",{className:"card"},[el("div",{className:"sm",style:"margin-bottom:6px",textContent:"Chat with your manager. Tap @HR to bring HR into the conversation. Tap a message to reply to it."}),chatBox("c-"+SESS.u,"emp",SESS.name,baseOf({id:SESS.u,name:SESS.name,role:SESS.role,mgr:(USERS.find(x=>x.id===SESS.u)||{}).mgr}))]),otMount("emp"),el("h4",{className:"sec",textContent:"My attendance"}),el("button",{className:"alt np",textContent:"🖨 Print my whole log",onclick:()=>printLogs(LOGS.filter(r=>key(r.name||"")===key(SESS.name)).sort((a,b)=>b.date.localeCompare(a.date)),"Attendance – "+SESS.name)}),el("div",{className:"wrap"},[el("table",{id:"mine"})]));const rt=()=>{dtp.style.display=lt.value==="DR"?"":"none";try{if(!drvOnly)lt.value==="DR"?localStorage.setItem("bt:lt","DR"):localStorage.removeItem("bt:lt");localStorage.setItem("bt:dt",dt.value)}catch(e){}if(lt.value==="DR"){$("ruleTxt").textContent="Driver: your check-in and check-out times are used to work out overtime (Mon–Fri after 8 h, Saturday after 5 h, Sunday all hours as holiday). Choose the trip type above. First photo of the day = check-in, next = check-out.";return}const k=rulesFor(lt.value);$("ruleTxt").textContent=k.NONE?"Upcountry: no late rule applies. First photo of the day = check-in, next = check-out. Your manager sees it automatically.":(lt.value==="UP"?"Upcountry rules: ":"HQ rules: ")+"work "+k.START+"–"+k.END+", grace "+k.GRACE+" min. First photo of the day = check-in, next = check-out. Your manager sees it automatically."};lt.onchange=rt;dt.onchange=rt;rt();setWA();drawMine()}
+function drawMine(){const t=$("mine");if(!t)return;const mine=LOGS.filter(r=>key(r.name||"")===key(SESS.name)).sort((a,b)=>b.date.localeCompare(a.date)),td=mine.find(r=>r.date===today()),c=$("chip");
+ if(c){const s=td&&inStat(td),o=td&&outStat(td);c.replaceChildren(el("span",{className:"chip",style:td?(td.out?"":(s.c==="late"?"--c:var(--rd)":"")):"--c:var(--am)",textContent:!td?"Not checked in today":td.out?"Checked out "+td.out+" · "+o.t:"Checked in "+td.in+" · "+s.t}))}
+ t.replaceChildren(el("tr",{},["Date","In","Out","Status","Location","Photo",""].map(h=>el("th",{textContent:h}))));
+ mine.forEach(r=>{const s=inStat(r),o=outStat(r);t.append(el("tr",{},[el("td",{textContent:r.date}),el("td",{textContent:r.in}),el("td",{textContent:r.out||"-"}),el("td",{className:s.c,textContent:s.t+" / "+o.t}),locCell(r.inLa,r.inLo,r.inAc,r.lt,r.dt),photoCell(r),el("td",{className:"np"},[prBtn(r)])]))});OTC&&OTC.update()}
+async function openCam(){const u=await S.get("users/"+SESS.u);if(!u||expired(u.exp)){say("Access expired – contact HR","err");return}
+ say("Getting location…");try{pos=await new Promise((a,b)=>navigator.geolocation.getCurrentPosition(a,b,{enableHighAccuracy:true,maximumAge:0,timeout:15000}))}catch(e){say("Turn ON location (GPS) and allow it","err");return}
+ const q=CFG.HQ;if($("lt").value==="HQ"&&dist(pos.coords.latitude,pos.coords.longitude,q.lat,q.lon)>q.radius){say("Outside the office area ("+q.radius+" m) – not recorded. Choose “Outside / UP” if you work elsewhere.","err");return}
+ try{await startCam()}catch(e){say("Allow camera access","err");return}$("cam").style.display="flex";say("")}
+let FACE=(()=>{try{return localStorage.getItem("bt:cam")==="environment"?"environment":"user"}catch(e){return"user"}})();
+async function startCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:FACE}},audio:false});$("vid").srcObject=stream;$("vid").style.transform=FACE==="user"?"scaleX(-1)":"";$("flip").textContent=FACE==="user"?"🔄 Use main camera":"🔄 Use selfie camera"}
+$("flip").onclick=async()=>{const old=FACE;FACE=FACE==="user"?"environment":"user";try{await startCam();try{localStorage.setItem("bt:cam",FACE)}catch(e){}}catch(e){FACE=old;try{await startCam()}catch(x){}tip("That camera is not available on this device")}};
+function stopCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("cam").style.display="none"}$("camX").onclick=stopCam;
+$("shoot").onclick=async()=>{const v=$("vid");if(!v.videoWidth)return;const when=new Date(),sc=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight)),cv=el("canvas");cv.width=Math.round(v.videoWidth*sc);cv.height=Math.round(v.videoHeight*sc);
+ const g=cv.getContext("2d");g.drawImage(v,0,0,cv.width,cv.height);const name=SESS.name,la=pos.coords.latitude.toFixed(5),lo=pos.coords.longitude.toFixed(5),ac=Math.round(pos.coords.accuracy),d=iso(when),tm=hm(when),fs=Math.max(10,Math.round(cv.width/32));
+ g.fillStyle="rgba(0,0,0,.65)";g.fillRect(0,cv.height-fs*2.8,cv.width,fs*2.8);g.fillStyle="#fff";g.font="bold "+fs+"px Arial";g.textBaseline="top";g.fillText(name+" | "+d+" "+tm,6,cv.height-fs*2.6);g.fillText(la+", "+lo+" (±"+ac+"m)",6,cv.height-fs*1.3);
+ const photo=cv.toDataURL("image/jpeg",.6);stopCam();const id="logs/"+key(name)+"_"+d,lt=$("lt").value;
+ try{const s=await S.get(id);if(!s){const r={uid:SESS.u,name,date:d,in:tm,inLa:la,inLo:lo,inAc:ac,lt,...(lt==="DR"?{dt:$("dt").value}:{}),pin:photo};await S.set(id,r);say("✔ Checked IN at "+tm+" – "+inStat(r).t,"okm")}else{await S.set(id,{...s,out:tm,outLa:la,outLo:lo,outAc:ac,pout:photo});say("✔ Checked OUT at "+tm,"okm")}}catch(e){say("Could not save: "+(e.message||e),"err")}};
+
+
+/* ---------- automatic backup: after every change, saved to a file in a folder chosen once (same method as the Recruitment Card) ---------- */
+const BKN="vootrax_attendance_backup",AB={state:"init",dir:null,file:null,name:"",timer:0,busy:false,again:false};
+const abSupported=()=>!!(window.showDirectoryPicker||window.showSaveFilePicker);
+const bkT=()=>{try{return+localStorage.getItem("bt:bk")||0}catch(e){return 0}};
+function idb(){return new Promise((ok,no)=>{try{const r=indexedDB.open("btatt",1);r.onupgradeneeded=()=>r.result.createObjectStore("h");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
+async function gH(k){try{const d=await idb();return await new Promise(ok=>{const q=d.transaction("h").objectStore("h").get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function pH(k,h){try{const d=await idb();d.transaction("h","readwrite").objectStore("h").put(h,k)}catch(e){}}
+function bkData(){const a=SESS.role,own=r=>r.uid===SESS.u||key(r.name||"")===key(SESS.name);return{app:"bytrade-attendance-backup",v:1,t:Date.now(),by:SESS.name||"",role:a,logs:LOGS.filter(r=>isE(a)?own(r):canSee(r)),users:a==="admin"?USERS:[],codes:a==="admin"?CODES:[],config:a==="admin"?CFG:null}}
+function abRender(){const b=$("abBox");if(!b)return;if(!SESS||SESS.role!=="admin"){b.style.display="none";return}b.style.display="";const t=bkT()?new Date(bkT()).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"",st=AB.state,
+ msg={ready:'Automatic backup is ON → "'+AB.name+'"'+(t?" (last saved "+t+")":""),needperm:"Automatic backup is paused – permission needed again.",none:"Automatic backup is OFF. Choose a folder once and every change is saved there.",unsupported:"Automatic backup is not available in this browser. Use Back up now after changes.",init:"Checking automatic backup…"}[st];
+ b.replaceChildren(el("h3",{textContent:"💾 Backup"}),el("div",{className:"sm",style:"margin-bottom:8px;color:"+(st==="ready"?"var(--ok)":st==="init"?"":"var(--am)"),textContent:msg}),
+  ...(st==="unsupported"||st==="init"?[]:[el("button",{className:st==="ready"?"alt":"g",textContent:st==="needperm"?"Allow":st==="ready"?"Change folder":"Choose folder",onclick:st==="needperm"?abAllow:abSetup})]),
+  el("button",{className:"alt",textContent:"⬇ Back up now",onclick:()=>{save(BKN+".json",new Blob([JSON.stringify(bkData())],{type:"application/json"}));tip("Backup file downloaded")}}),
+  ...(SESS.role==="admin"?[el("button",{className:"alt",textContent:"⬆ Restore from file",onclick:abRestore})]:[]))}
+async function abInit(){if(!abSupported()){AB.state="unsupported";return abRender()}const d=await gH("dr"),f=await gH("f"),h=d||f;if(!h){AB.state="none";return abRender()}AB.dir=d||null;AB.file=d?null:f;AB.name=h.name;let p="prompt";try{p=await h.queryPermission({mode:"readwrite"})}catch(e){}AB.state=p==="granted"?"ready":"needperm";abRender()}
+async function abWrite(){if(!SESS||SESS.role!=="admin")return;if(AB.busy){AB.again=true;return}AB.busy=true;
+ try{const js=JSON.stringify(bkData());let h=AB.file;if(AB.dir)h=await AB.dir.getFileHandle(BKN+".json",{create:true});const w=await h.createWritable();await w.write(new Blob([js],{type:"application/json"}));await w.close();AB.state="ready";try{localStorage.setItem("bt:bk",String(Date.now()))}catch(e){}}
+ catch(e){console.error(e);AB.state=e&&e.name==="NotFoundError"?"none":"needperm"}
+ abRender();AB.busy=false;if(AB.again){AB.again=false;abSchedule()}}
+function abSchedule(){if(AB.state!=="ready"||!SESS||SESS.role!=="admin")return;clearTimeout(AB.timer);AB.timer=setTimeout(abWrite,3000)}
+async function abSetup(){try{if(window.showDirectoryPicker){const d=await showDirectoryPicker({id:"bytrade-att",mode:"readwrite"});AB.dir=d;AB.file=null;AB.name=d.name;await pH("dr",d)}
+ else{const h=await showSaveFilePicker({suggestedName:BKN+".json",types:[{description:"VOOTRAX backup",accept:{"application/json":[".json"]}}]});AB.file=h;AB.dir=null;AB.name=h.name;await pH("f",h)}}
+ catch(e){if(e&&e.name!=="AbortError")tip("That folder cannot be used. Tap Choose folder, use Create new folder and pick the new one.");return}
+ AB.state="ready";await abWrite();if(AB.state==="ready")tip('Automatic backup is ON. Every change is saved to "'+AB.name+'".')}
+async function abAllow(){const h=AB.dir||AB.file;if(!h)return abSetup();try{if(await h.requestPermission({mode:"readwrite"})==="granted"){AB.state="ready";return abWrite()}}catch(e){}tip("Permission was not given, so automatic backup stays paused.")}
+function abRestore(){const i=el("input",{type:"file",accept:".json,application/json"});i.onchange=async()=>{try{const j=JSON.parse(await i.files[0].text());if(j.app!=="bytrade-attendance-backup")throw 0;let n=0;for(const r of j.logs||[]){await S.set("logs/"+r.id,r);n++}for(const r of j.users||[]){await S.set("users/"+r.id,r);n++}for(const r of j.codes||[]){await S.set("codes/"+r.id,r);n++}if(j.config)await S.set("config/settings",j.config);tip("Restored "+n+" records (existing ones were kept or updated, nothing deleted).")}catch(e){tip("That is not a VOOTRAX attendance backup file.")}};i.click()}
+abInit();
+/* ---------- HR admin ---------- */
+function adminUI(){const tabs=el("div",{className:"np"},[["logs","Logs"],["req","Renewal requests"+(REQS.filter(x=>x.status==="forwarded").length?" ("+REQS.filter(x=>x.status==="forwarded").length+")":"")],["chat","Chats"],["access","Activation & users"],["rules","Branding & rules"]].map(([k,l])=>el("button",{className:T===k?"g":"",textContent:l,onclick:()=>{T=k;adminUI()}})));
+ const a=$("app");a.replaceChildren(tabs);
+ if(T==="logs"){a.append(...tableBox());draw()}else if(T==="rules")a.append(brandCard(),rulesCard());else if(T==="req")a.append(...reqCards());else if(T==="chat")a.append(hrChats());else a.append(...accessCards())}
+let AR="employee";
+function printUsers(){const us=[...USERS].sort((a,b)=>a.role.localeCompare(b.role)||a.name.localeCompare(b.name));if(!us.length)return tip("No users to print");
+ const C=x=>el("td",{style:"border:1px solid #333;padding:6px;vertical-align:top;font-size:12px",textContent:x}),H=x=>el("th",{textContent:x,style:"border:1px solid #333;padding:6px;text-align:left;background:#eee;font-size:12px"});
+ const tb=el("table",{style:"width:100%;border-collapse:collapse"},[el("tr",{},["#","Name","Role","Login name","Password","Date of joining"].map(H))].concat(us.map((u,i)=>el("tr",{},[C(i+1),C(u.name),C(ROLE[u.role]||u.role),C(u.id),C(u.pw||"(chosen by user)"),C(u.joined||u.created||"-")]))));
+ $("pa").replaceChildren(el("h2",{textContent:CFG.BRAND.name+" – User register"}),el("div",{textContent:"Printed "+new Date().toLocaleString()+" · "+us.length+" user(s) · Keep this page private",style:"font-size:11px;margin-bottom:8px"}),tb);
+ document.body.classList.add("pr");setTimeout(()=>{try{print()}catch(e){tip("If no print window opened: ⋯ menu → Export → PDF.")}},120)}
+let LASTADD=null;
+const appUrl=()=>{const u=location.href.split(/[?#]/)[0];return/^https?:/.test(u)?u:""};
+const loginMsg=(role,name,login,pw)=>"Hello "+name+", your "+CFG.BRAND.name+" "+CFG.BRAND.title+" login:\nRole: "+role+"\nLogin name: "+login+"\nPassword: "+pw+(appUrl()?"\nOpen: "+appUrl():"")+"\nOn the start screen tap “"+role+"” and log in. Please keep these details private.";
+const copyTxt=async t=>{try{await navigator.clipboard.writeText(t);tip("Copied ✔")}catch(e){tip("Could not copy – select the text above")}};
+function shareLogin(text,title,close){return el("div",{className:"urow",style:"margin:10px 0"},[el("b",{textContent:title||"Share login details"}),el("div",{className:"sm",style:"white-space:pre-wrap;margin:6px 0",textContent:text}),
+ el("div",{className:"row",style:"align-items:center"},[
+  el("button",{type:"button",className:"g",textContent:"📤 Share…",onclick:async()=>{try{if(navigator.share){await navigator.share({title:CFG.BRAND.name+" login",text});return}}catch(e){if(e&&e.name==="AbortError")return}copyTxt(text)}}),
+  el("a",{className:"wa s",href:"https://wa.me/?text="+encodeURIComponent(text),target:"_blank",rel:"noopener",title:"Send on WhatsApp",innerHTML:WAI}),
+  el("button",{type:"button",className:"alt",textContent:"Copy",onclick:()=>copyTxt(text)}),
+  ...(close?[el("button",{type:"button",className:"alt",textContent:"✕",onclick:close})]:[])])])}
+function accessCards(){const r=AR,N=ROLE[r],dp=durPicker(r==="manager"?129600:43200),dm=m=>m?Date.now()+m*60000:0;
+ const pick=el("div",{className:"card"},[el("h3",{textContent:"Who are you managing?"}),...["employee","driver","manager"].map(k=>el("button",{className:AR===k?"g":"alt",style:"padding:14px 22px;font-size:16px",textContent:ROLE[k]+"s ("+USERS.filter(u=>u.role===k).length+")",onclick:()=>{AR=k;adminUI()}})),
+  el("div",{className:"sm",textContent:"Everything below applies only to the group you choose here."})]);
+ const nm=el("input",{className:"f",placeholder:"Full name",autocomplete:"off"}),lg=el("input",{className:"f",placeholder:"Login name (e.g. john.m)",autocapitalize:"none",autocomplete:"off"}),pw=el("input",{className:"f",placeholder:"Password (min 6)",autocapitalize:"none",autocomplete:"off"}),jd=el("input",{className:"f",type:"date",value:today()}),
+  mg=isE(r)?el("select",{className:"f"},[el("option",{value:"",textContent:"— assign manager —"}),...USERS.filter(x=>x.role==="manager").map(m=>el("option",{value:m.id,textContent:m.name}))]):null,
+  gen=el("div",{className:"card"},[el("h3",{textContent:"1. Add a "+N}),el("label",{textContent:"Full name"}),nm,el("label",{textContent:"Login name"}),lg,el("label",{textContent:"Password"}),el("div",{className:"row",style:"align-items:center"},[el("div",{style:"flex:1;min-width:150px"},[pw]),el("button",{type:"button",className:"alt",textContent:"🎲 Generate",style:"margin-bottom:10px",onclick:()=>{pw.value=rnd(8)}})]),el("label",{textContent:"Date of joining"}),jd,
+   ...(mg?[el("label",{textContent:"Reports to (manager)"}),mg]:[]),el("label",{textContent:"Access lasts"}),dp.el,
+   el("button",{className:"g big",textContent:"Add "+N,onclick:async()=>{const n=nm.value.trim(),u=key(lg.value),p=pw.value;if(n.length<2||u.length<3||p.length<6){say("Name, login name (3+ letters) and password (6+) are required","err");return}if(u==="admin"||await S.get("users/"+u)){say("That login name is already taken","err");return}
+    const salt=rnd(16),m=dp.get();LASTADD={text:loginMsg(N,cap(n),u,p),title:"Share login for "+cap(n)};await S.set("users/"+u,{role:r,name:cap(n),salt,hash:await H(p,salt),pw:p,joined:jd.value||today(),exp:m?Date.now()+m*60000:0,mgr:mg?mg.value:"",created:today(),by:SESS.u});
+    say("Added ✔ "+cap(n)+" – login: "+u+" · password: "+p,"okm");nm.value=lg.value=pw.value=""}}),el("div",{id:"msg"}),
+   ...(LASTADD?[shareLogin(LASTADD.text,LASTADD.title,()=>{LASTADD=null;adminUI()})]:[]),
+   el("div",{className:"sm",textContent:"Give the person their login name and password. They tap “"+N+"” on the start screen and log in on their own device. From here HR can only issue a renewal code when access expires."})]);
+ const us=USERS.filter(u=>u.role===r).sort((a,b)=>a.name.localeCompare(b.name)),bd=durPicker(r==="manager"?129600:43200);
+ const bulk=el("div",{className:"card"},[el("h3",{textContent:"2. Set expiry for ALL "+N+"s at once"}),el("div",{className:"row"},[bd.el,el("button",{className:"g",textContent:"Apply to all "+us.length+" "+N+"s",onclick:async()=>{if(!us.length)return;const e=dm(bd.get());for(const u of us){const{id,...rest}=u;await S.set("users/"+id,{...rest,exp:e})}say("Updated "+us.length+" "+N+"(s) ✔","okm")}})])]);
+ const ul=el("div",{className:"card"},[el("h3",{textContent:"3. "+N+"s ("+us.length+")"}),el("button",{className:"alt np",textContent:"🖨 Print user register",onclick:printUsers}),el("div",{className:"sm",style:"margin-bottom:6px",textContent:"Prints everyone (employees and managers): name, password and date of joining."})]);
+ us.forEach(u=>{const d=durPicker(r==="manager"?129600:43200),sh=el("div");
+  const wi=el("input",{type:"tel",placeholder:isE(r)?"Manager number e.g. 0712 345 678":"Employee number e.g. 0712 345 678",value:u.wa||"",style:"flex:1;min-width:170px"}),
+   ms=isE(r)?el("select",{style:"flex:1;min-width:170px"},[el("option",{value:"",textContent:"— assign manager —"}),...USERS.filter(x=>x.role==="manager").map(m=>el("option",{value:m.id,textContent:m.name,selected:u.mgr===m.id}))]):null;
+  ul.append(el("div",{className:"urow"},[el("div",{className:"row"},[el("div",{style:"flex:1;min-width:150px"},[el("b",{textContent:u.name}),el("div",{className:"sm",textContent:u.id+" · password: "+(u.pw||"set by user")+" · joined "+(u.joined||u.created||"-")+" · "+(!u.exp?"no expiry":(expired(u.exp)?"EXPIRED ":"expires ")+fmtExp(u.exp))})]),d.el,
+   el("button",{className:"g",textContent:"Set from now",onclick:async()=>{const{id,...rest}=u;await S.set("users/"+u.id,{...rest,exp:dm(d.get())})}}),
+   el("button",{className:"r",textContent:"Remove",onclick:()=>S.del("users/"+u.id)}),...(u.pw?[el("button",{className:"alt",textContent:"📤 Share login",onclick:()=>sh.replaceChildren(shareLogin(loginMsg(ROLE[u.role]||u.role,u.name,u.id,u.pw),"Share login for "+u.name,()=>sh.replaceChildren()))})]:[])]),sh,
+   el("div",{className:"row",style:"margin-top:10px"},[el("div",{style:"flex:1;min-width:170px"},[el("label",{textContent:isE(r)?"Manager's WhatsApp (this employee messages it)":"Employee's WhatsApp (this manager messages it)"}),wi]),...(ms?[el("div",{style:"flex:1;min-width:170px"},[el("label",{textContent:"Reports to"}),ms])]:[]),
+    el("button",{className:"g",textContent:"Save contact",onclick:async()=>{if(wi.value.trim()&&!waNum(wi.value)){say("Enter a valid number (e.g. 0712345678 or +255712345678)","err");return}const{id,...rest}=u;await S.set("users/"+u.id,{...rest,wa:wi.value.trim(),...(ms?{mgr:ms.value}:{})});say("Contact saved ✔ for "+u.name,"okm")}})]),el("div",{style:"margin-top:10px"},[...(ud=>[ud.el,el("button",{className:"alt",textContent:"Create renewal code",onclick:async()=>{let dv;try{dv=ud.get()}catch(e){say(e.message,"err");return}const c=await mkRenewal(u,d.get(),dv);say("Renewal code: "+c,"okm")}})])(devIn((REQS.find(q=>q.id===reqId(u.id))||{}).dev)),...CODES.filter(c=>!c.used&&c.role==="renewal"&&c.for===u.id).map(c=>renewLine(c,u))])]))});
+ if(!us.length)ul.append(el("div",{className:"sm",textContent:"No "+N+"s yet. Add one above and give them their login name and password."}));
+ return[pick,gen,bulk,ul]}
+
+function rulesCard(){const i=(v,t,o)=>el("input",{value:v,type:t||"text",step:"any",...o}),
+ set=(k,w)=>({st:i(k.START,"time"),en:i(k.END,"time"),gr:i(k.GRACE,"number",{style:"width:80px"}),wd:i(k.WORKDAYS.join(","),"text",{style:"width:120px"})}),
+ H=set(CFG),U=set(CFG.UP),f={hr:i(CFG.HRWA||"","tel",{placeholder:"0712345678"}),hn:i(CFG.HQ.name),la:i(CFG.HQ.lat,"number"),lo:i(CFG.HQ.lon,"number"),rd:i(CFG.HQ.radius,"number",{style:"width:80px"})};
+ const fl=(l,x)=>el("div",{},[el("label",{textContent:l}),x]),rule=x=>({START:x.st.value,END:x.en.value,GRACE:+x.gr.value||0,WORKDAYS:x.wd.value.split(",").map(v=>+v.trim()).filter(v=>v>=0&&v<=6)}),
+ nr=el("input",{type:"checkbox",checked:!!CFG.UP.NONE,style:"width:22px;height:22px;margin-right:8px;vertical-align:middle"}),rows=x=>el("div",{className:"row"},[fl("Start",x.st),fl("End",x.en),fl("Grace min",x.gr),fl("Workdays (0=Sun…6=Sat)",x.wd)]);
+ return el("div",{},[el("div",{className:"card"},[el("h3",{textContent:"🏢 HQ rules"}),el("div",{className:"sm",style:"margin-bottom:8px",textContent:"Used when an employee checks in “At HQ office”. They must be inside the radius below."}),rows(H),el("div",{className:"row"},[fl("HQ name",f.hn),fl("Lat",f.la),fl("Lon",f.lo),fl("Radius m",f.rd)])]),
+  el("div",{className:"card"},[el("h3",{textContent:"🚐 Upcountry rules"}),el("div",{className:"sm",style:"margin-bottom:8px",textContent:"Used when an employee checks in “Outside / upcountry”. No location limit; late and early status follow these times."}),el("label",{style:"display:flex;align-items:center;margin:4px 0 10px;font-size:14px;color:var(--tx)"},[nr,el("span",{textContent:"No late rule – upcountry check-ins are never marked late or early"})]),rows(U)]),
+  el("div",{className:"card"},[el("div",{className:"row"},[fl("HR WhatsApp (managers tap to chat)",f.hr)]),
+  el("button",{className:"g",textContent:"Save rules",onclick:async()=>{await saveCfg({HRWA:f.hr.value.trim(),...rule(H),UP:{...rule(U),NONE:nr.checked},HQ:{name:f.hn.value,lat:+f.la.value,lon:+f.lo.value,radius:+f.rd.value||75}});say("Saved ✔ HQ and Upcountry rules","okm")}}),el("div",{id:"msg"})])])}
+function brandCard(){const B=CFG.BRAND,i=(v,o)=>el("input",{className:"f",value:v,...o}),cs={style:"height:46px;padding:2px",type:"color"},f={n:i(B.name),t:i(B.title),c1:i(B.c1,cs),c2:i(B.c2,cs),re:i(B.re),rm:i(B.rm),ra:i(B.ra),ft:el("select",{className:"f"},Object.entries(FONTS).map(([k,v])=>el("option",{value:k,textContent:v[0],selected:(B.font||"system")===k})))};
+ const fl=(l,x)=>el("div",{style:"flex:1;min-width:140px"},[el("label",{textContent:l}),x]),get=()=>({name:f.n.value.trim()||DEF.BRAND.name,title:f.t.value.trim()||DEF.BRAND.title,c1:f.c1.value,c2:f.c2.value,re:f.re.value.trim()||DEF.BRAND.re,rm:f.rm.value.trim()||DEF.BRAND.rm,ra:f.ra.value.trim()||DEF.BRAND.ra,font:f.ft.value});
+ Object.values(f).forEach(x=>x.oninput=()=>applyBrand(get()));
+ return el("div",{className:"card"},[el("h3",{textContent:"Branding – how the app looks and reads"}),el("div",{className:"row"},[fl("Company name",f.n),fl("App title",f.t)]),el("div",{className:"row"},[fl("Accent colour (lines, buttons)",f.c1),fl("Header colour",f.c2),fl("App font",f.ft)]),
+  el("div",{className:"row"},[fl("Employee label",f.re),fl("Manager label",f.rm),fl("Admin label",f.ra)]),
+  el("button",{className:"g",textContent:"Save branding",onclick:async()=>{await saveCfg({BRAND:get()});say("Branding saved ✔ – everyone sees it now","okm")}}),el("button",{className:"alt",textContent:"Reset to default",onclick:async()=>{await saveCfg({BRAND:DEF.BRAND});adminUI()}}),el("div",{id:"msg"}),el("div",{className:"sm",textContent:"Changes preview instantly; tap Save to apply for all users."})])}
+setInterval(async()=>{if(!SESS||SESS.role==="admin")return;try{const u=await S.get("users/"+SESS.u);if(!u||expired(u.exp)){const r=SESS.role,id=SESS.u;logout();if(u){L={role:r,mode:"renew",un:id};loginUI()}setTimeout(()=>say("Your access has expired. Ask for a renewal code on WhatsApp.","err"),50)}}catch(e){}},30000);
+let tapN=0,tapT=0;$("logo").onclick=()=>{const n=Date.now();tapN=n-tapT<900?tapN+1:1;tapT=n;if(tapN>=3){tapN=0;if(!SESS){L={role:"admin",mode:"login"};loginUI()}}};
+function setTheme(d){document.documentElement.dataset.theme=d?"dark":"light";try{localStorage.setItem("bt:theme",d?"dark":"light")}catch(e){}$("theme").textContent=d?"☀️":"🌙";const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#141d2b":"#ffffff"}
+$("theme").onclick=()=>setTheme(document.documentElement.dataset.theme!=="dark");setTheme(document.documentElement.dataset.theme==="dark");
+/* ---------- language: EN / SW / BL (English + Kiswahili) ---------- */
+const D={"Who are you?":"Wewe ni nani?","Employee":"Mfanyakazi","Manager":"Meneja","HR Admin":"Msimamizi wa HR","Attendance":"Mahudhurio","Log in":"Ingia","Log out":"Toka","Password":"Nenosiri","Login name":"Jina la kuingia","← Back":"← Rudi","I have an activation code":"Nina msimbo wa kuwezesha","Renew access":"Fanya upya ufikiaji","Activate":"Washa","Forgot password? Use Master Key":"Umesahau nenosiri? Tumia Master Key","Reset password":"Weka nenosiri jipya","Your device ID":"Kitambulisho cha kifaa chako","Copy":"Nakili","Send this ID to HR when you ask for a code. The code will only work on this device.":"Tuma kitambulisho hiki kwa HR unapoomba msimbo. Msimbo utafanya kazi kwenye kifaa hiki tu.","Device ID (from the person)":"Kitambulisho cha kifaa (kutoka kwa mtu)","This code was issued for a different device":"Msimbo huu ulitolewa kwa kifaa kingine","Create admin":"Unda msimamizi","Continue":"Endelea","Activation code from HR":"Msimbo wa kuwezesha kutoka HR","Your full name":"Jina lako kamili","Choose a login name":"Chagua jina la kuingia","Choose a password (min 6)":"Chagua nenosiri (angalau 6)","New password (min 8)":"Nenosiri jipya (angalau 8)","Repeat password":"Rudia nenosiri","HR Admin login":"Kuingia kwa Msimamizi wa HR","Employee login":"Kuingia kwa Mfanyakazi","Manager login":"Kuingia kwa Meneja","Wrong password":"Nenosiri si sahihi","Wrong login name or password":"Jina la kuingia au nenosiri si sahihi","Activated ✔ – now log in":"Imewashwa ✔ – sasa ingia","At HQ office":"Ofisi kuu (HQ)","Outside / upcountry (UP)":"Nje / mikoani (UP)","📸 Take photo & check in / out":"📸 Piga picha uingie / utoke","📸 Take photo":"📸 Piga picha","Cancel":"Ghairi","Your manager":"Meneja wako","Chat":"Mazungumzo","Chats":"Mazungumzo","My attendance":"Mahudhurio yangu","My team":"Timu yangu","Date":"Tarehe","In":"Kuingia","Out":"Kutoka","Status":"Hali","Location":"Eneo","Photo":"Picha","Photos":"Picha","Name":"Jina","Hours":"Saa","Not checked in today":"Hujaingia leo","On time":"Kwa wakati","Off day":"Siku ya mapumziko","Still in":"Bado yupo","No check-out":"Hakutoka","OK":"Sawa","No rule":"Hakuna kanuni","HQ office":"Ofisi kuu","Outside/UP":"Nje/UP","From":"Kuanzia","To":"Hadi","All":"Wote","🖨 Print / PDF":"🖨 Chapisha / PDF","⬇ CSV":"⬇ CSV","No records yet.":"Hakuna rekodi bado.","Logs":"Kumbukumbu","Activation & users":"Uwezeshaji na watumiaji","Branding & rules":"Chapa na kanuni","🏢 HQ rules":"🏢 Kanuni za HQ","🚐 Upcountry rules":"🚐 Kanuni za mikoani","Start":"Kuanza","End":"Mwisho","Grace min":"Dakika za nyongeza","Workdays (0=Sun…6=Sat)":"Siku za kazi (0=Jpili…6=Jumamosi)","HQ name":"Jina la HQ","Radius m":"Kipenyo m","Save rules":"Hifadhi kanuni","Save branding":"Hifadhi chapa","Reset to default":"Rudisha chaguo-msingi","No late rule – upcountry check-ins are never marked late or early":"Hakuna kanuni ya kuchelewa – kuingia mikoani hakuwekwi alama ya kuchelewa wala kuondoka mapema","Used when an employee checks in “At HQ office”. They must be inside the radius below.":"Inatumika mfanyakazi anapochagua “Ofisi kuu”. Lazima awe ndani ya kipenyo kilicho hapa chini.","Used when an employee checks in “Outside / upcountry”. No location limit; late and early status follow these times.":"Inatumika mfanyakazi anapochagua “Nje / mikoani”. Hakuna kikomo cha eneo; hali ya kuchelewa na kuondoka mapema hufuata nyakati hizi.","HR WhatsApp (managers tap to chat)":"WhatsApp ya HR (mameneja hubonyeza kuzungumza)","Saved ✔ HQ and Upcountry rules":"Imehifadhiwa ✔ kanuni za HQ na Mikoani","Send":"Tuma","Message…":"Ujumbe…","Remove":"Ondoa","Revoke":"Futa","Dismiss":"Ondoa","Save contact":"Hifadhi mawasiliano","Set from now":"Weka kuanzia sasa","Create renewal code":"Tengeneza msimbo wa kufanya upya","Create & send code":"Tengeneza na utume msimbo","Forward to HR (tags @HR)":"Tuma kwa HR (inamtaja @HR)","— assign manager —":"— mpe meneja —","Reports to":"Anaripoti kwa","Who are you managing?":"Unasimamia nani?","🔔 Enable alerts":"🔔 Washa arifa","Branding – how the app looks and reads":"Chapa – jinsi programu inavyoonekana","Company name":"Jina la kampuni","App title":"Kichwa cha programu","Renewal requests":"Maombi ya kufanya upya","No chats yet.":"Hakuna mazungumzo bado.","No messages yet. Tap any message to reply to it.":"Hakuna ujumbe bado. Bonyeza ujumbe wowote kuujibu.","Waiting for manager":"Inasubiri meneja","With HR":"Iko kwa HR","Code sent":"Msimbo umetumwa","ACCESS EXPIRED":"UFIKIAJI UMEISHA","no expiry":"haina muda wa kuisha","Turn ON location (GPS) and allow it":"Washa eneo (GPS) na ukubali","Allow camera access":"Ruhusu kamera","Getting location…":"Inatafuta eneo…","Access expired – contact HR":"Ufikiaji umeisha – wasiliana na HR","Renew your access":"Fanya upya ufikiaji wako","Renewal code":"Msimbo wa kufanya upya","💬 Send request in app":"💬 Tuma ombi ndani ya programu","Request sent ✔":"Ombi limetumwa ✔","HR has not assigned any employees to you yet.":"HR bado hajakupa wafanyakazi."};
+Object.assign(D,{"📤 Share login":"📤 Tuma taarifa za kuingia","📤 Share…":"📤 Tuma…","🚚 Driver":"🚚 Dereva","Driver":"Dereva","Office":"Ofisi","Staff":"Wafanyakazi","Upcountry":"Mikoani","🚚 Driver overtime sheet":"🚚 Karatasi ya saa za ziada za dereva","⬇ Download PDF":"⬇ Pakua PDF","📤 Share PDF (WhatsApp…)":"📤 Tuma PDF (WhatsApp…)","💬 Send summary to my manager":"💬 Tuma muhtasari kwa meneja wangu","Officer name":"Jina la afisa"});
+const RX=[[/^Late (\d+) min$/,"Chelewa dakika $1"],[/^Early (\d+) min$/,"Mapema dakika $1"],[/^✔ Checked IN at (\S+) – (.+)$/,(m,a,b)=>"✔ Umeingia saa "+a+" – "+(sw(b)||b)],[/^✔ Checked OUT at (\S+)$/,"✔ Umetoka saa $1"],[/^Checked in (\S+) · (.+)$/,(m,a,b)=>"Umeingia "+a+" · "+(sw(b)||b)],[/^Checked out (\S+) · (.+)$/,(m,a,b)=>"Umetoka "+a+" · "+(sw(b)||b)],[/^Your team only · (\d+) records · (\d+) late · printed (.+)$/,"Timu yako tu · rekodi $1 · waliochelewa $2 · imechapishwa $3"],[/^(\d+) records · (\d+) late · printed (.+)$/,"Rekodi $1 · waliochelewa $2 · imechapishwa $3"],[/^My team \((\d+)\)$/,"Timu yangu ($1)"],[/^Renewal requests \((\d+).*\)$/,"Maombi ya kufanya upya ($1)"],[/^Outside the office area \((\d+) m\).*$/,"Uko nje ya eneo la ofisi (m $1) – haikurekodiwa. Chagua “Nje / mikoani” ukifanya kazi kwingine."],[/^(HQ|Upcountry) rules: work (.+), grace (\d+) min\. First photo.*$/,(m,k,t,g)=>"Kanuni za "+(k==="HQ"?"HQ":"mikoani")+": kazi "+t+", dakika za nyongeza "+g+". Picha ya kwanza ya siku = kuingia, inayofuata = kutoka. Meneja wako anaona moja kwa moja."],[/^Upcountry: no late rule applies\..*$/,"Mikoani: hakuna kanuni ya kuchelewa. Picha ya kwanza ya siku = kuingia, inayofuata = kutoka."]];
+const ORG=new WeakMap();let LANG="en",raf=0;try{const v=localStorage.getItem("bt:lang");if(v==="sw"||v==="bl")LANG=v}catch(e){}
+function swr(t){let r=D[t];if(r===undefined)for(const[re,f]of RX){const m=t.match(re);if(m){r=typeof f==="function"?f(...m):t.replace(re,f);break}}
+ if(r===undefined&&/( \/ | · )/.test(t)){const ps=t.split(/( \/ | · )/);r=ps.map((x,i)=>i%2?x:(swr(x.trim())||x)).join("")}return r}
+const sw=t=>swr(t);
+function conv(x){if(LANG==="en")return x;const t=x.trim();if(!t)return x;const r=swr(t);if(r===undefined||r===t)return x;return x.replace(t,()=>LANG==="bl"?t+" / "+r:r)}
+function applyLang(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){const pe=n.parentElement;if(!pe||/^(SCRIPT|STYLE)$/.test(pe.tagName)||pe.closest(".bub,.lang"))continue;let o=ORG.get(n);if(!o||n.data!==o.out)o={src:n.data,out:n.data};const out=conv(o.src);if(out!==n.data)n.data=out;o.out=out;ORG.set(n,o)}
+ document.querySelectorAll("[placeholder],[title]").forEach(e=>{if(e.closest(".lang"))return;["placeholder","title"].forEach(a=>{if(!e.hasAttribute(a))return;const k="o"+a;let o=e.dataset[k];if(o===undefined||e.getAttribute(a)!==e.dataset[k+"x"]){o=e.getAttribute(a);e.dataset[k]=o}const v=conv(o);e.setAttribute(a,v);e.dataset[k+"x"]=v})})}
+function setLang(m){LANG=m;try{localStorage.setItem("bt:lang",m)}catch(e){}document.documentElement.lang=m==="sw"?"sw":"en";["en","sw","bl"].forEach(k=>$("l_"+k).className=k===m?"on":"");applyLang()}
+["en","sw","bl"].forEach(k=>$("l_"+k).onclick=()=>setLang(k));
+new MutationObserver(()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;applyLang()})}).observe(document.body,{childList:true,subtree:true});setLang(LANG);
+
+boot();
+</script></body></html>
